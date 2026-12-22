@@ -1,4 +1,5 @@
 import CollectionHeading from "./CollectionHeading";
+import Reveal from "./Reveal";
 
 const COLORS = [
   { name: "Z Black", hex: "#141416" },
@@ -26,7 +27,7 @@ export default function LeatherColors() {
           text="A wide range of rich and premium leather shades to match your brand and product needs."
           lines={false}
         />
-        <ul className="mt-6 grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 lg:grid-cols-12 lg:gap-x-[clamp(0.5rem,1vw,1.25rem)]">
+        <Reveal as="ul" stagger className="mt-6 grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 lg:grid-cols-12 lg:gap-x-[clamp(0.5rem,1vw,1.25rem)]">
           {COLORS.map((c) => (
             <li key={c.name} className="text-center">
               <span
@@ -37,7 +38,7 @@ export default function LeatherColors() {
               <span className="mt-2 block text-sm leading-tight">{c.name}</span>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </div>
     </section>
   );

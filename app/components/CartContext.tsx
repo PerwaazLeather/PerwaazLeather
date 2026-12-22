@@ -11,6 +11,8 @@ type CartContextValue = {
   count: number;
   /** false until the saved cart has been read from the browser */
   ready: boolean;
+  /** Goes up by one each time something is added; the cart icons animate when it changes. */
+  bump: number;
   /** `key` is the product slug, or slug~colour (see cartKey in lib/cart.ts). */
   add: (key: string, qty?: number) => void;
   setQty: (key: string, qty: number) => void;
@@ -28,6 +30,7 @@ const clamp = (n: number) => Math.max(1, Math.min(MAX_QTY, Math.round(n)));
 export function CartProvider({ children, persist = true }: { children: ReactNode; persist?: boolean }) {
   const [items, setItems] = useState<Record<string, number>>({});
   const [ready, setReady] = useState(!persist);
+  const [bump, setBump] = useState(0);
 
   useEffect(() => {
     if (!persist) return;
@@ -51,8 +54,11 @@ export function CartProvider({ children, persist = true }: { children: ReactNode
     items,
     count,
     ready,
-    add: (slug, qty = 1) =>
-      setItems((prev) => ({ ...prev, [slug]: clamp((prev[slug] ?? 0) + qty) })),
+    bump,
+    add: (slug, qty = 1) => {
+      setItems((prev) => ({ ...prev, [slug]: clamp((prev[slug] ?? 0) + qty) }));
+      setBump((b) => b + 1);
+    },
     setQty: (slug, qty) => setItems((prev) => ({ ...prev, [slug]: clamp(qty) })),
     remove: (slug) =>
       setItems((prev) => {

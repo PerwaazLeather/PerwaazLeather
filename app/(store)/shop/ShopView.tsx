@@ -6,6 +6,7 @@ import { useStore } from "@/app/components/StoreContext";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import Dropdown from "@/app/components/Dropdown";
 import ProductCard from "@/app/components/ProductCard";
+import Reveal from "@/app/components/Reveal";
 
 export type ShopFilters = { category: string; sort: string };
 
@@ -129,7 +130,7 @@ export function ShopView({ filters }: { filters: ShopFilters }) {
 
         {/* Grid: 2 mobile, 3 tablet, 4 from laptop up */}
         {list.length > 0 ? (
-          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mt-8 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
+          <Reveal as="ul" stagger className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mt-8 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
             {list.map((p) => (
               <li key={p.slug}>
                 <ProductCard
@@ -138,7 +139,7 @@ export function ShopView({ filters }: { filters: ShopFilters }) {
                 />
               </li>
             ))}
-          </ul>
+          </Reveal>
         ) : (
           <div className="mt-10 rounded-xl border border-dashed border-line bg-surface p-10 text-center">
             <p className="mx-auto font-semibold">No products match these filters.</p>

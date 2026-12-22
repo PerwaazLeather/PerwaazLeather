@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MailIcon } from "./Icons";
+import Reveal from "./Reveal";
 
 export default function PartnerBanner() {
   return (
     <section aria-labelledby="partner-title" className="section-y">
-      <div className="container-site">
+      <Reveal className="container-site">
         <div
           className="leather-grain grid items-center overflow-hidden rounded-2xl border border-[#b98a52] lg:grid-cols-[30%_1fr_auto]"
           style={{ backgroundColor: "#5a2a16" }}
@@ -34,7 +35,7 @@ export default function PartnerBanner() {
             </Link>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

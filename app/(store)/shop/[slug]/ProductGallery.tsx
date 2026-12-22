@@ -2,12 +2,46 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import CarouselArrow from "@/app/components/CarouselArrow";
 import WishlistHeart from "@/app/components/WishlistHeart";
+
+/** How far a finger must travel sideways (px) to count as a swipe. */
+const SWIPE_PX = 40;
+
+/**
+ * Touch handlers that call onSwipe(+1) for a swipe left and onSwipe(-1) for a swipe right.
+ * Mostly vertical moves are ignored, so the page still scrolls (use with touch-pan-y).
+ */
+function useSwipe(onSwipe: (step: 1 | -1) => void) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: React.TouchEvent) => {
+      const t = e.touches[0];
+      start.current = { x: t.clientX, y: t.clientY };
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const s = start.current;
+      start.current = null;
+      if (!s) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      onSwipe(dx < 0 ? 1 : -1);
+    },
+    onTouchCancel: () => {
+      start.current = null;
+    },
+  };
+}
 
 export default function ProductGallery({ slug, images, name }: { slug: string; images: string[]; name: string }) {
   const [active, setActive] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
   const zoomRef = useRef<HTMLDivElement>(null);
+  const many = images.length > 1;
+  // Swipe the main photo to the next or previous one (stops at the ends).
+  const swipe = useSwipe((step) => setActive((i) => Math.min(images.length - 1, Math.max(0, i + step))));
 
   // Hover zoom: the zoom follows the cursor. The scale itself is applied by CSS
   // and only on devices that can hover, so touch screens are not affected.
@@ -22,7 +56,10 @@ export default function ProductGallery({ slug, images, name }: { slug: string; i
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-line bg-surface-2">
+      <div
+        {...(many ? swipe : {})}
+        className="group/photo relative aspect-square w-full touch-pan-y overflow-hidden rounded-2xl border border-line bg-surface-2"
+      >
         <button
           type="button"
           onClick={() => setViewerOpen(true)}
@@ -48,9 +85,35 @@ export default function ProductGallery({ slug, images, name }: { slug: string; i
           </div>
         </button>
         <WishlistHeart slug={slug} name={name} size="large" />
+        {many && (
+          <>
+            <CarouselArrow
+              side="prev"
+              label="Previous image"
+              onClick={() => setActive((i) => Math.max(0, i - 1))}
+              disabled={active === 0}
+              className="left-3 group-hover/photo:opacity-100"
+            />
+            <CarouselArrow
+              side="next"
+              label="Next image"
+              onClick={() => setActive((i) => Math.min(images.length - 1, i + 1))}
+              disabled={active === images.length - 1}
+              className="right-3 group-hover/photo:opacity-100"
+            />
+          </>
+        )}
+        {/* Position dots on phones, where the photo is swiped */}
+        {many && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5 lg:hidden">
+            {images.map((src, i) => (
+              <span key={src} className={`block size-2 rounded-full ${i === active ? "bg-gold" : "bg-ink/40"}`} />
+            ))}
+          </div>
+        )}
       </div>
 
-      {images.length > 1 && (
+      {many && (
         <ul className="grid grid-cols-4 gap-3 sm:grid-cols-5">
           {images.map((src, i) => (
             <li key={src}>
@@ -120,6 +183,7 @@ function Viewer({
     const next = Math.min(Math.max(i, 0), images.length - 1);
     track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
   };
+  const swipe = useSwipe((step) => goTo(indexRef.current + step));
 
   const onScroll = () => {
     const track = trackRef.current;
@@ -155,7 +219,8 @@ function Viewer({
       <div
         ref={trackRef}
         onScroll={onScroll}
-        className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        {...swipe}
+        className="flex h-full w-full touch-pan-y snap-x snap-mandatory overflow-x-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {images.map((src, i) => (
           <div key={src} className="relative h-full w-full shrink-0 snap-center snap-always">

@@ -2,13 +2,16 @@
 
 import { getImageProps } from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { IconItem } from "@/lib/content";
 import { catalogHref } from "@/lib/data";
 import type { HeroSlide } from "@/lib/types";
+import CarouselArrow from "./CarouselArrow";
 import ContentIcon from "./ContentIcon";
 
 const AUTOPLAY_MS = 6000;
+/** How far a finger must travel sideways (px) to count as a swipe. */
+const SWIPE_PX = 50;
 
 // Photos are uploaded at these shapes (see the admin Hero page):
 // desktop 3:2, phone 3:4 (optional).
@@ -77,6 +80,26 @@ export default function HeroView({
   const count = slides.length;
   const active = Math.min(index, Math.max(0, count - 1));
   const slide = slides[active];
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  const go = (step: number) => setIndex((i) => (Math.min(i, count - 1) + step + count) % count);
+
+  // Swipe left for the next slide, right for the previous one. A mostly vertical
+  // move is a page scroll and is left alone.
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || count < 2) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    go(dx < 0 ? 1 : -1);
+  };
 
   useEffect(() => {
     if (count < 2 || paused) return;
@@ -92,11 +115,15 @@ export default function HeroView({
       id="top"
       aria-roledescription={count > 1 ? "carousel" : undefined}
       aria-label={count > 1 ? "Highlights" : undefined}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
+      // Hover pauses for a mouse only; on touch, pointerenter fires on every tap.
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setPaused(false)}
+      onTouchStart={count > 1 ? onTouchStart : undefined}
+      onTouchEnd={count > 1 ? onTouchEnd : undefined}
+      onTouchCancel={() => (touchStart.current = null)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative isolate overflow-hidden border-b border-line bg-cream lg:flex lg:min-h-[clamp(520px,42vw,940px)] lg:items-center"
+      className="group/hero relative isolate touch-pan-y overflow-hidden border-b border-line bg-cream lg:flex lg:min-h-[clamp(520px,42vw,940px)] lg:items-center"
     >
       <div className="container-site relative z-10 pt-9 pb-2 sm:pt-12 lg:py-10">
         <div
@@ -159,10 +186,17 @@ export default function HeroView({
 
       {count > 1 && (
         <div
-          className="absolute inset-x-0 bottom-0 z-10 flex justify-center lg:left-1/2"
+          className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center lg:left-1/2"
           role="group"
           aria-label="Choose a slide"
         >
+          {/* Mouse only: chevrons either side of the dots, where they cover nothing */}
+          <CarouselArrow
+            side="prev"
+            label="Previous slide"
+            onClick={() => go(-1)}
+            className="relative! top-auto! mr-1 size-10! translate-y-0! group-hover/hero:opacity-100"
+          />
           {slides.map((s, i) => (
             <button
               key={s.id}
@@ -177,6 +211,12 @@ export default function HeroView({
               />
             </button>
           ))}
+          <CarouselArrow
+            side="next"
+            label="Next slide"
+            onClick={() => go(1)}
+            className="relative! top-auto! ml-1 size-10! translate-y-0! group-hover/hero:opacity-100"
+          />
         </div>
       )}
     </section>

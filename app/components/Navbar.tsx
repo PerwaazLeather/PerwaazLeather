@@ -34,15 +34,6 @@ const countLabel = (n: number) => `${n} ${n === 1 ? "product" : "products"}`;
 function menuItems(categories: Category[], products: Product[]): Record<NonNullable<NavLink["menu"]>, MenuItem[]> {
   return {
     products: [
-      {
-        name: "All Products",
-        note: countLabel(products.length),
-        href: "/shop",
-        images: categories
-          .map((c) => c.image)
-          .filter(Boolean)
-          .slice(0, 4),
-      },
       ...products.map((p) => ({
         name: p.name,
         note: [p.code, formatINR(p.price)].filter(Boolean).join(" · "),
@@ -93,7 +84,7 @@ function NavbarWithPath() {
 function NavbarView({ pathname }: { pathname: string }) {
   const { categories, products } = useStore();
   const menus = menuItems(categories, products);
-  const { count } = useCart();
+  const { count, bump } = useCart();
   const wishlist = useWishlist();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -155,37 +146,48 @@ function NavbarView({ pathname }: { pathname: string }) {
           <ul className="flex items-center gap-3 whitespace-nowrap text-[0.95rem] xl:gap-[clamp(1.25rem,1.9vw,2.5rem)] xl:text-[clamp(1rem,0.88rem+0.25vw,1.2rem)] font-bold">
             {navLinks.map((link) =>
               link.menu ? (
-                <li key={link.label} className="relative" onPointerEnter={(e) => onEnter(e, link.menu!)} onPointerLeave={onLeave}>
-                  <button
+                <li
+                  key={link.label}
+                  className="relative"
+                  onPointerEnter={(e) => onEnter(e, link.menu!)}
+                  onPointerLeave={onLeave}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
+                  }}
+                >
+                  <Link
                     id={`${link.menu}-button`}
-                    type="button"
-                    className={`relative py-2 hover:text-gold ${activeLine} ${menu === link.menu ? "text-gold" : ""}`}
+                    href={link.href}
+                    className={`relative block py-2 hover:text-gold ${activeLine} ${menu === link.menu ? "text-gold" : ""}`}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     aria-expanded={menu === link.menu}
                     aria-controls={`${link.menu}-menu`}
-                    onClick={() => setMenu((m) => (m === link.menu ? null : link.menu!))}
+                    // Click opens the page; hover (mouse) or keyboard focus shows the list.
+                    onClick={() => setMenu(null)}
+                    onFocus={() => setMenu(link.menu!)}
                   >
                     {link.label}
-                  </button>
+                  </Link>
 
                   {menu === link.menu && (
                     // pt-3 bridges the gap so the pointer can travel to the panel
                     <div className="absolute top-full left-1/2 z-10 -translate-x-1/2 pt-3">
+                      {/* Four rows show at a time; the rest scroll inside the panel. */}
                       <ul
                         id={`${link.menu}-menu`}
-                        className="grid max-h-[calc(100dvh-var(--nav-h)-1.5rem)] w-[clamp(30rem,36vw,42rem)] max-w-[calc(100vw-2rem)] grid-cols-2 gap-1 overflow-x-hidden overflow-y-auto overscroll-contain whitespace-normal rounded-xl border border-line bg-surface p-2 shadow-2xl shadow-black/60"
+                        className="thin-scrollbar flex max-h-[min(calc(19.75rem+2px),calc(100dvh-var(--nav-h)-1.5rem))] w-[clamp(19rem,22vw,24rem)] max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-x-hidden overflow-y-auto overscroll-contain whitespace-normal rounded-xl border border-line bg-surface p-2 shadow-2xl shadow-black/60"
                       >
                         {menus[link.menu].map((item) => (
-                          <li key={item.href} className={`min-w-0 ${item.href === "/shop" ? "col-span-2 mb-1 border-b border-line pb-1" : ""}`}>
+                          <li key={item.href} className="min-w-0 shrink-0">
                             <Link
                               href={item.href}
                               onClick={() => setMenu(null)}
-                              className="flex min-w-0 items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2"
+                              className="flex h-[4.5rem] min-w-0 items-center gap-3 rounded-lg px-2 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2"
                             >
-                              <MenuThumb images={item.images} className="size-[clamp(2.75rem,2.4rem+0.6vw,3.25rem)]" />
+                              <MenuThumb images={item.images} className="size-13" />
                               <span className="flex min-w-0 flex-col leading-tight">
-                                <span className="line-clamp-2 text-[clamp(0.95rem,0.9rem+0.15vw,1.05rem)] font-bold">{item.name}</span>
-                                <span className="mt-0.5 truncate text-sm font-normal text-muted tabular-nums">{item.note}</span>
+                                <span className="truncate text-[clamp(0.95rem,0.9rem+0.15vw,1.05rem)] font-bold">{item.name}</span>
+                                <span className="mt-1 truncate text-sm font-normal text-muted tabular-nums">{item.note}</span>
                               </span>
                             </Link>
                           </li>
@@ -244,9 +246,15 @@ function NavbarView({ pathname }: { pathname: string }) {
             className={`${iconBtn} relative ${showsTabBar(pathname) ? "hidden md:inline-flex" : "inline-flex"}`}
             aria-label={`Cart, ${count} items`}
           >
-            <CartIcon className="size-6" />
+            {/* key={bump} restarts the animation each time something is added */}
+            <span key={`icon-${bump}`} className={`inline-flex ${bump ? "motion-safe:animate-[cart-bump_550ms_ease-out]" : ""}`}>
+              <CartIcon className="size-6" />
+            </span>
             {count > 0 && (
-              <span className="absolute top-0.5 right-0.5 grid min-w-5 place-items-center rounded-full bg-gold px-1 text-[0.7rem] leading-5 font-semibold text-on-accent tabular-nums">
+              <span
+                key={`badge-${bump}`}
+                className={`absolute top-0.5 right-0.5 grid ${bump ? "motion-safe:animate-[badge-pop_450ms_ease-out]" : ""} min-w-5 place-items-center rounded-full bg-gold px-1 text-[0.7rem] leading-5 font-semibold text-on-accent tabular-nums`}
+              >
                 {count}
               </span>
             )}
@@ -296,8 +304,7 @@ function NavbarView({ pathname }: { pathname: string }) {
                 </Link>
                 {link.menu &&
                   (() => {
-                    // "All Products" is the link just above, so the list starts after it.
-                    const items = menus[link.menu].filter((item) => item.href !== "/shop");
+                    const items = menus[link.menu];
                     return (
                       <ul className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-3">
                         {items.map((item, i) => (

@@ -42,7 +42,7 @@ export type NavLink = { label: string; href: string; menu?: "products" | "collec
 export const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
   { label: "Products", href: "/shop", menu: "products" },
-  { label: "Collections", href: "/#collections", menu: "collections" },
+  { label: "Collections", href: "/collections", menu: "collections" },
   { label: "About Us", href: "/about" },
   { label: "Leather", href: "/leather" },
   { label: "Contact", href: "/contact" },

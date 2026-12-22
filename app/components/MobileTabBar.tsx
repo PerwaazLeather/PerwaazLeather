@@ -20,12 +20,13 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 const item =
   "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium transition-colors";
 
-function TabIcon({ icon: Icon, badge, active }: { icon: Icon; badge?: number; active: boolean }) {
+/** `bump` (cart only) changes each time something is added, which replays the animation. */
+function TabIcon({ icon: Icon, badge, active, bump = 0 }: { icon: Icon; badge?: number; active: boolean; bump?: number }) {
   return (
-    <span className="relative">
+    <span key={bump} className={`relative ${bump ? "motion-safe:animate-[cart-bump_550ms_ease-out]" : ""}`}>
       <Icon className="size-6" strokeWidth={active ? 2 : 1.6} />
       {!!badge && (
-        <span className="absolute -right-2.5 -top-1.5 grid min-w-[1.125rem] place-items-center rounded-full bg-leather px-1 text-[0.65rem] font-semibold leading-[1.125rem] text-on-accent tabular-nums">
+        <span className={`absolute -right-2.5 -top-1.5 grid ${bump ? "motion-safe:animate-[badge-pop_450ms_ease-out]" : ""} min-w-[1.125rem] place-items-center rounded-full bg-leather px-1 text-[0.65rem] font-semibold leading-[1.125rem] text-on-accent tabular-nums`}>
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -47,17 +48,17 @@ function MobileTabBarWithPath() {
 }
 
 function MobileTabBarView({ pathname }: { pathname: string }) {
-  const { count } = useCart();
+  const { count, bump } = useCart();
   const wishlist = useWishlist();
   const [searchOpen, setSearchOpen] = useState(false);
 
   if (!showsTabBar(pathname)) return null;
 
-  const links: { href: string; label: string; icon: Icon; badge?: number; active: boolean }[] = [
+  const links: { href: string; label: string; icon: Icon; badge?: number; active: boolean; bump?: number }[] = [
     { href: "/", label: "Home", icon: HomeIcon, active: pathname === "/" },
     { href: "/shop", label: "Products", icon: GridIcon, active: pathname === "/shop" },
     { href: "/wishlist", label: "Wishlist", icon: HeartIcon, badge: wishlist.count, active: pathname === "/wishlist" },
-    { href: "/cart", label: "Cart", icon: CartIcon, badge: count, active: pathname === "/cart" },
+    { href: "/cart", label: "Cart", icon: CartIcon, badge: count, active: pathname === "/cart", bump },
   ];
   const searchActive = searchOpen || pathname === "/search";
 
@@ -70,7 +71,7 @@ function MobileTabBarView({ pathname }: { pathname: string }) {
         className={`${item} ${l.active ? "text-forest" : "text-muted hover:text-ink"}`}
       >
         {l.active && <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-forest" />}
-        <TabIcon icon={l.icon} badge={l.badge} active={l.active} />
+        <TabIcon icon={l.icon} badge={l.badge} active={l.active} bump={l.bump} />
         {l.label}
       </Link>
     </li>

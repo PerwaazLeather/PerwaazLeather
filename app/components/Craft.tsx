@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { HomeContent } from "@/lib/content";
 import ContentIcon from "./ContentIcon";
+import Reveal from "./Reveal";
 
 /** Craftsmanship band: the photo runs to the left edge of the screen and fades into the background. */
 export default function Craft({ content }: { content: HomeContent["craft"] }) {
@@ -16,7 +17,7 @@ export default function Craft({ content }: { content: HomeContent["craft"] }) {
       </div>
 
       <div className="container-site">
-        <div className="py-8 lg:ml-auto lg:w-[46%] lg:py-[clamp(2.5rem,4vw,5rem)]">
+        <Reveal className="py-8 lg:ml-auto lg:w-[46%] lg:py-[clamp(2.5rem,4vw,5rem)]">
           {content.eyebrow && <p className="eyebrow">{content.eyebrow}</p>}
           <h2 id="craft-title" className="mt-2 max-w-[20ch] font-serif text-h2 font-medium">
             {content.title}
@@ -39,7 +40,7 @@ export default function Craft({ content }: { content: HomeContent["craft"] }) {
               ))}
             </ul>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

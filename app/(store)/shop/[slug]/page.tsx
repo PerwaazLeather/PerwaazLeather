@@ -8,6 +8,7 @@ import Breadcrumbs from "@/app/components/Breadcrumbs";
 import ProductCard from "@/app/components/ProductCard";
 import ProductDetail from "@/app/components/ProductDetail";
 import Reviews from "./Reviews";
+import Reveal from "@/app/components/Reveal";
 
 export async function generateStaticParams() {
   const { products } = await getCatalog();
@@ -96,13 +97,13 @@ async function ProductContent({ params }: { params: PageProps<"/shop/[slug]">["p
             <h2 id="related-title" className="font-serif text-h2 font-semibold">
               You May Also Like
             </h2>
-            <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-8 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
+            <Reveal as="ul" stagger className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-8 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
               {related.map((p) => (
                 <li key={p.slug}>
                   <ProductCard product={p} />
                 </li>
               ))}
-            </ul>
+            </Reveal>
           </div>
         </section>
       )}

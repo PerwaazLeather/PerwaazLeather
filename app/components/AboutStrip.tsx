@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { DEFAULT_ABOUT, type IconName } from "@/lib/content";
 import ContentIcon from "./ContentIcon";
+import Reveal from "./Reveal";
 
 const stats: { icon: IconName; value: string; label: string }[] = [
   { icon: "factory", value: "500+", label: "Products" },
@@ -13,7 +14,7 @@ export default function AboutStrip() {
   const { eyebrow, title, text, image } = DEFAULT_ABOUT.intro;
   return (
     <section aria-labelledby="about-title" className="pt-[clamp(2rem,3.5vw,4rem)]">
-      <div className="container-site grid items-center gap-7 lg:grid-cols-2 lg:gap-[clamp(2.5rem,5vw,6rem)]">
+      <Reveal stagger className="container-site grid items-center gap-7 lg:grid-cols-2 lg:gap-[clamp(2.5rem,5vw,6rem)]">
         <Image
           src={image.src}
           alt={image.alt}
@@ -38,7 +39,7 @@ export default function AboutStrip() {
             ))}
           </ul>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

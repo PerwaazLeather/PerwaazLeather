@@ -47,7 +47,7 @@ export default function ProductCard({ product, sizes = "(max-width: 1023px) 50vw
     "relative z-10 inline-flex min-h-11! min-w-0 items-center justify-center gap-1.5! whitespace-nowrap rounded-md px-2! text-[clamp(0.85rem,0.8rem+0.15vw,0.95rem)] font-bold transition-colors";
 
   return (
-    <article className="@container group relative flex h-full flex-col overflow-hidden rounded-xl border border-[#6d4a2a] bg-surface transition-colors hover:border-gold">
+    <article className="@container group relative flex h-full flex-col overflow-hidden rounded-xl border border-[#6d4a2a] bg-surface transition-[translate,border-color,box-shadow] duration-300 ease-out hover:border-gold motion-safe:[@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-xl [@media(hover:hover)]:hover:shadow-black/50">
       <div className="relative aspect-square w-full overflow-hidden bg-surface-2">
         {image && (
           <Image

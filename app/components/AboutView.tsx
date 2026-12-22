@@ -6,6 +6,7 @@ import type { StoreSettings } from "@/lib/types";
 import Breadcrumbs from "./Breadcrumbs";
 import ContentIcon from "./ContentIcon";
 import { MapPinIcon } from "./Icons";
+import Reveal from "./Reveal";
 
 const eyebrow = "text-xs font-semibold tracking-[0.25em] text-gold-dark uppercase sm:text-sm";
 
@@ -54,7 +55,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
 
       {story.show && story.paragraphs.length > 0 && (
         <section aria-labelledby="story-title" className="section-y bg-surface">
-          <div className="container-site grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <Reveal stagger className="container-site grid gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-5">
               {story.eyebrow && <p className={eyebrow}>{story.eyebrow}</p>}
               <h2 id="story-title" className="mt-2 font-serif text-h2 font-semibold">
@@ -68,7 +69,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
                 </p>
               ))}
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
 
@@ -79,7 +80,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
             <h2 id="values-title" className="mt-2 font-serif text-h2 font-semibold">
               {values.title}
             </h2>
-            <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
+            <Reveal as="ul" stagger className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
               {values.items.map(({ icon, title, text }, i) => (
                 <li
                   key={i}
@@ -90,14 +91,14 @@ export default function AboutView({ content, store }: { content: AboutContent; s
                   {text && <p className="mt-1.5 text-sm text-muted sm:text-base">{text}</p>}
                 </li>
               ))}
-            </ul>
+            </Reveal>
           </div>
         </section>
       )}
 
       {process.show && process.steps.length > 0 && (
         <section id="process" aria-labelledby="process-title" className="section-y scroll-mt-28 bg-surface">
-          <div className={`container-site grid gap-8 ${photos.length ? "lg:grid-cols-2 lg:gap-[clamp(2rem,4vw,5rem)]" : ""}`}>
+          <Reveal stagger className={`container-site grid gap-8 ${photos.length ? "lg:grid-cols-2 lg:gap-[clamp(2rem,4vw,5rem)]" : ""}`}>
             {photos.length > 0 && (
               // Collage: one tall photo + two stacked (or fewer, side by side); stretches to the height of the steps.
               <div
@@ -138,13 +139,13 @@ export default function AboutView({ content, store }: { content: AboutContent; s
                 ))}
               </ol>
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
 
       {visit.show && store.address && (
         <section aria-labelledby="visit-title" className="leather-grain border-t border-line" style={{ backgroundColor: "#4a2212" }}>
-          <div className="container-site section-y">
+          <Reveal className="container-site section-y">
             {visit.eyebrow && (
               <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase sm:text-sm">{visit.eyebrow}</p>
             )}
@@ -171,7 +172,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
                 Contact Us
               </Link>
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
     </main>
