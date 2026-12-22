@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import type { ContactContent } from "@/lib/content";
 import type { StoreSettings } from "@/lib/types";
 import Breadcrumbs from "./Breadcrumbs";
 import ContactChannels from "./ContactChannels";
-import ContactForm from "./ContactForm";
+import ContactForm, { ContactFormFromUrl } from "./ContactForm";
 
 /** The Contact page. The heading and intro are edited under Pages; the details come from Settings. */
 export default function ContactView({ content, store }: { content: ContactContent; store: StoreSettings }) {
@@ -18,7 +19,9 @@ export default function ContactView({ content, store }: { content: ContactConten
 
       <div className="container-site grid items-start gap-6 py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10 lg:py-10">
         <ContactChannels store={store} />
-        <ContactForm />
+        <Suspense fallback={<ContactForm />}>
+          <ContactFormFromUrl />
+        </Suspense>
       </div>
     </main>
   );

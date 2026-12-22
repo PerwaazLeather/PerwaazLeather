@@ -117,7 +117,7 @@ export default function Dropdown({
         aria-labelledby={`${id}-label ${id}-button`}
         onClick={() => (open ? close() : openList())}
         onKeyDown={onButtonKey}
-        className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-md border bg-white px-3 text-left sm:px-3.5 text-sm font-medium shadow-sm transition-colors outline-none hover:border-forest/50 focus-visible:ring-2 focus-visible:ring-forest/30 sm:text-base ${
+        className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-md border bg-surface px-3 text-left sm:px-3.5 text-sm font-medium shadow-sm transition-colors outline-none hover:border-forest/50 focus-visible:ring-2 focus-visible:ring-forest/30 sm:text-base ${
           highlight || open ? "border-forest" : "border-line"
         }`}
       >
@@ -141,7 +141,7 @@ export default function Dropdown({
           onBlur={(e) => {
             if (!wrapRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
           }}
-          className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-72 min-w-max overflow-y-auto rounded-lg border border-line bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(31,41,55,0.25)] outline-none"
+          className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-72 min-w-max overflow-y-auto rounded-lg border border-line bg-surface p-1.5 shadow-[0_12px_32px_-8px_rgba(31,41,55,0.25)] outline-none"
         >
           {options.map((o, i) => {
             const isSelected = i === selectedIndex;

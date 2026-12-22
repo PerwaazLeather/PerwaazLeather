@@ -9,7 +9,7 @@ const channelsFor = (contact: StoreSettings) =>
       icon: WhatsAppIcon,
       title: "WhatsApp",
       value: contact.phone,
-      href: whatsappLink(contact.whatsapp, "Hi Art Emporium, I have a question."),
+      href: whatsappLink(contact.whatsapp, "Hi Perwaaz Leather, I have a question."),
       action: "Chat on WhatsApp",
       external: true,
       skip: !contact.whatsapp,
@@ -38,7 +38,7 @@ export default function ContactChannels({ store, wide = false }: { store: StoreS
           <a
             href={href}
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="group flex h-full gap-4 rounded-xl border border-line bg-white p-4 transition-colors hover:border-forest/50 sm:p-5"
+            className="group flex h-full gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-forest/50 sm:p-5"
           >
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sand text-leather">
               <Icon className="size-6" />

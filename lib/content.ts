@@ -2,13 +2,13 @@
 // Stored in the settings table (keys "home", "about", "contact") and edited
 // in the admin panel under Pages. The defaults are the launch content.
 
-export const ICON_NAMES = ["hide", "hands", "shield", "gift", "leaf", "badge", "heart", "star", "pin", "phone", "mail"] as const;
+export const ICON_NAMES = ["hide", "hands", "shield", "gift", "leaf", "badge", "heart", "star", "pin", "phone", "mail", "verified", "box", "globe", "diamond", "layers", "scissors", "handshake", "sliders", "factory", "users"] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
 export type IconItem = { icon: IconName; title: string; text: string };
 export type Photo = { src: string; alt: string };
 
-export const HOME_SECTIONS = ["features", "categories", "featured", "craft", "testimonials", "contact", "instagram", "newsletter"] as const;
+export const HOME_SECTIONS = ["features", "categories", "featured", "craft", "colors", "why", "about", "testimonials", "contact", "instagram", "newsletter", "partner"] as const;
 export type HomeSection = (typeof HOME_SECTIONS)[number];
 
 export const HOME_SECTION_LABELS: Record<HomeSection, string> = {
@@ -16,6 +16,10 @@ export const HOME_SECTION_LABELS: Record<HomeSection, string> = {
   categories: "Shop by category",
   featured: "Featured products",
   craft: "Our craft",
+  colors: "Leather colours",
+  why: "Why choose us",
+  about: "About the company",
+  partner: "Help banner",
   testimonials: "Customer reviews",
   contact: "Contact us",
   instagram: "Instagram photos",
@@ -51,26 +55,27 @@ export type PageContent = { home: HomeContent; about: AboutContent; contact: Con
 
 export const DEFAULT_HOME: HomeContent = {
   order: [...HOME_SECTIONS],
-  hidden: [],
+  // Not in the current design; can be switched on in the admin panel.
+  hidden: ["testimonials", "contact", "instagram", "newsletter"],
   features: [
-    { icon: "hide", title: "Premium Leather", text: "Genuine & high quality" },
-    { icon: "hands", title: "Handcrafted", text: "By skilled artisans" },
-    { icon: "shield", title: "Durable & Long Lasting", text: "Made for everyday use" },
-    { icon: "gift", title: "Perfect for Gifting", text: "Elegant & timeless" },
+    { icon: "hide", title: "Genuine Buffalo Leather", text: "" },
+    { icon: "hands", title: "Handcrafted Finish", text: "" },
+    { icon: "shield", title: "Secure Payments", text: "" },
+    { icon: "box", title: "Delivery Across India", text: "" },
   ],
-  categories: { title: "Shop by Category" },
-  featured: { title: "Featured Collection", buttonLabel: "View All Products" },
+  categories: { title: "Our Collections" },
+  featured: { title: "Featured Products", buttonLabel: "" },
   craft: {
-    eyebrow: "OUR CRAFT",
-    title: "The Art Behind Art Emporium",
+    eyebrow: "Our Craftsmanship",
+    title: "Crafted in Genuine Buffalo Leather",
     text:
-      "Based in Udaipur, Rajasthan, we create premium leather products with traditional craftsmanship and modern designs, made for people who value quality, style and durability.",
-    image: { src: "/images/craft-artisan.png", alt: "An artisan's hands stitching tan leather with waxed thread" },
-    buttonLabel: "Know More About Us",
+      "We use premium full grain buffalo leather, known for its strength, natural texture and long lasting performance. Every product is crafted with attention to detail by skilled artisans.",
+    image: { src: "/images/duzberry/craft-stitching.png", alt: "Sewing machine stitching a seam in brown buffalo leather" },
+    buttonLabel: "",
     points: [
-      { icon: "hide", title: "Handcrafted in Udaipur", text: "Rooted in traditional craftsmanship" },
-      { icon: "leaf", title: "Sustainable Choice", text: "Long-lasting & eco-friendly" },
-      { icon: "badge", title: "Made in India", text: "Proudly crafted in Rajasthan" },
+      { icon: "diamond", title: "Durable & Long Lasting", text: "" },
+      { icon: "layers", title: "Rich Natural Texture", text: "" },
+      { icon: "scissors", title: "Precision Handcrafting", text: "" },
     ],
   },
   testimonials: { title: "What Our Customers Say" },
@@ -83,11 +88,11 @@ export const DEFAULT_HOME: HomeContent = {
   instagram: {
     title: "Follow Us on Instagram",
     photos: [
-      { src: "/images/insta-1.png", alt: "Close-up of hand stitching on brown leather" },
-      { src: "/images/insta-2.png", alt: "Leather duffle bag on a wooden bench by a sunny window" },
-      { src: "/images/insta-3.png", alt: "Open leather diary with a pen and coffee on a desk" },
-      { src: "/images/insta-4.png", alt: "Leather tote bag in a green courtyard" },
-      { src: "/images/insta-5.png", alt: "Leather sling bag hanging on a Rajasthani wall" },
+      { src: "/images/duzberry/craft-stitching.png", alt: "Sewing machine stitching a seam in brown buffalo leather" },
+      { src: "/images/duzberry/product-b3.png", alt: "Brown leather military backpack" },
+      { src: "/images/duzberry/product-wc1.png", alt: "Open leather watch roll holding three watches" },
+      { src: "/images/duzberry/product-h1.png", alt: "Brown leather handbag with front zips" },
+      { src: "/images/duzberry/partner-leather-rolls.png", alt: "Rolls of brown and black leather" },
     ],
   },
   newsletter: { title: "Stay Updated", text: "Get new arrivals, exclusive offers and leather care tips." },
@@ -95,31 +100,30 @@ export const DEFAULT_HOME: HomeContent = {
 
 export const DEFAULT_ABOUT: AboutContent = {
   intro: {
-    eyebrow: "About Us",
-    title: "Handcrafted in the City of Lakes",
+    eyebrow: "About Perwaaz Leather",
+    title: "Leather Goods Made to Last",
     text:
-      "Art Emporium is a leather goods studio in Udaipur, Rajasthan. We make bags, totes, sling bags, diaries and travel essentials that blend traditional craftsmanship with clean, modern design.",
-    image: { src: "/images/craft-artisan.png", alt: "An artisan's hands stitching tan leather with waxed thread" },
+      "Perwaaz Leather makes premium buffalo leather goods in Kanpur, India. Every piece is cut, stitched and finished with care, so it looks good on day one and keeps getting better with use.",
+    image: { src: "/images/duzberry/perwaaz-leather-tag.png", alt: "Leather tag embossed with the Perwaaz Leather logo beside rolls of leather" },
   },
   story: {
     show: true,
     eyebrow: "Our Story",
-    title: "Made for people who value things that last",
+    title: "Leather goods for people who value quality",
     paragraphs: [
-      "Udaipur has long been home to skilled craftspeople. Art Emporium grew out of that tradition, with a simple idea: make leather goods that look beautiful on day one and even better years later.",
-      "We keep our designs simple and useful, choose leather that ages well, and let our artisans take the time each piece needs. The result is a bag or diary that feels personal, carries well and is made to be used every day.",
-      "Whether you are buying for yourself or looking for a meaningful gift, every Art Emporium piece carries a little of Udaipur with it.",
+      "We are based in Kanpur, Uttar Pradesh, a city known for its leather industry. From here we make watch cases, backpacks, handbags and accessories in genuine buffalo leather.",
+      "We sell straight to you, without middlemen, so you get genuine full grain leather at a fair price, packed carefully and delivered to your door.",
     ],
   },
   values: {
     show: true,
     eyebrow: "What We Stand For",
-    title: "Our Promise",
+    title: "Why Customers Choose Us",
     items: [
-      { icon: "hide", title: "Genuine Leather", text: "We work only with real leather, chosen for its feel, strength and the way it ages." },
-      { icon: "hands", title: "Made by Hand", text: "Each piece is cut, stitched and finished by skilled artisans, not a production line." },
-      { icon: "shield", title: "Built to Last", text: "Strong stitching and solid hardware, so your bag is ready for years of daily use." },
-      { icon: "badge", title: "Proudly Local", text: "Designed and crafted in Udaipur, supporting the city's leather-working tradition." },
+      { icon: "shield", title: "Verified Quality", text: "Consistent and reliable product quality." },
+      { icon: "hide", title: "Genuine Leather", text: "Full grain buffalo leather in every piece." },
+      { icon: "hands", title: "Handcrafted", text: "Cut, stitched and finished by skilled artisans." },
+      { icon: "box", title: "Safe Delivery", text: "Packed with care and shipped across India." },
     ],
   },
   process: {
@@ -127,23 +131,19 @@ export const DEFAULT_ABOUT: AboutContent = {
     eyebrow: "Our Craft",
     title: "How every piece is made",
     steps: [
-      { title: "Choosing the leather", text: "Every hide is checked by hand for thickness, grain and colour before it is used." },
-      { title: "Cutting & shaping", text: "Patterns are traced and cut carefully to make the most of each hide's best areas." },
-      { title: "Hand stitching", text: "Panels are joined with strong waxed thread, with extra care at handles and corners." },
-      { title: "Finishing & checking", text: "Edges are smoothed and burnished, hardware is fitted, and each piece is inspected." },
+      { title: "Choosing the leather", text: "Hides are checked for thickness, grain and colour before they are used." },
+      { title: "Cutting & shaping", text: "Patterns are cut carefully to make the most of each hide's best areas." },
+      { title: "Stitching", text: "Panels are joined with strong thread, with extra care at handles and corners." },
+      { title: "Finishing & checking", text: "Edges are smoothed, hardware is fitted, and each piece is inspected before packing." },
     ],
-    photos: [
-      { src: "/images/insta-1.png", alt: "Close-up of hand stitching on brown leather" },
-      { src: "/images/insta-3.png", alt: "A finished leather diary open on a desk" },
-      { src: "/images/insta-5.png", alt: "A leather sling bag hanging on a Rajasthani wall" },
-    ],
+    photos: [{ src: "/images/duzberry/craft-stitching.png", alt: "Sewing machine stitching a seam in brown buffalo leather" }],
   },
-  visit: { show: true, eyebrow: "Visit Us", title: "Find us in the heart of Udaipur" },
+  visit: { show: true, eyebrow: "Visit Us", title: "Find us in Kanpur" },
 };
 
 export const DEFAULT_CONTACT: ContactContent = {
   title: "Contact Us",
-  text: "Questions about a product, an order or a custom piece? We're happy to help.",
+  text: "Questions about a product or an order? Call, WhatsApp or send us a message.",
 };
 
 // ---------- cleaning ----------

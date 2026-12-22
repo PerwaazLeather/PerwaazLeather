@@ -46,7 +46,7 @@ export default function OrderDetail({
     });
   };
 
-  const waMessage = `Hello ${order.customerName}, this is Art Emporium about your order ${order.orderNumber}. Status: ${order.status}. Total ${formatINR(order.total)} (${PAYMENT_METHOD_LABEL[order.paymentMethod]}). Thank you!`;
+  const waMessage = `Hello ${order.customerName}, this is Perwaaz Leather about your order ${order.orderNumber}. Status: ${order.status}. Total ${formatINR(order.total)} (${PAYMENT_METHOD_LABEL[order.paymentMethod]}). Thank you!`;
 
   return (
     <>

@@ -48,7 +48,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
   };
 
   const chip =
-    "inline-flex min-h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-medium transition-colors hover:border-forest hover:text-forest";
+    "inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium transition-colors hover:border-forest hover:text-forest";
 
   return (
     <dialog
@@ -79,11 +79,11 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search bags, totes, diaries…"
+                placeholder="Search watch cases, backpacks, handbags…"
                 autoComplete="off"
                 enterKeyHint="search"
                 aria-controls={`${id}-results`}
-                className="block min-h-13 w-full rounded-lg [&::-webkit-search-cancel-button]:appearance-none border border-line bg-white pl-12 pr-4 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 lg:min-h-14 lg:pl-14 lg:text-lg"
+                className="block min-h-13 w-full rounded-lg [&::-webkit-search-cancel-button]:appearance-none border border-line bg-surface pl-12 pr-4 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 lg:min-h-14 lg:pl-14 lg:text-lg"
               />
             </div>
             <button
@@ -116,7 +116,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
                   </ul>
                 </div>
                 <div>
-                  <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">Shop by category</h2>
+                  <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">Browse collections</h2>
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {categories.map((c) => (
                       <li key={c.slug}>
@@ -129,7 +129,7 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
                 </div>
               </div>
             ) : results.length === 0 ? (
-              <div className="mt-6 rounded-xl border border-dashed border-line bg-white p-6 text-center">
+              <div className="mt-6 rounded-xl border border-dashed border-line bg-surface p-6 text-center">
                 <p className="mx-auto font-semibold">No products found for “{query.trim()}”.</p>
                 <p className="mx-auto mt-1 text-sm text-muted">Try a different word, or browse a category:</p>
                 <ul className="mt-4 flex flex-wrap justify-center gap-2">
@@ -150,17 +150,20 @@ export default function SearchDialog({ open, onClose }: { open: boolean; onClose
                       <Link
                         href={`/shop/${p.slug}`}
                         onClick={done}
-                        className="flex items-center gap-3 rounded-lg border border-line bg-white p-2 transition-colors hover:border-forest/40 hover:bg-sand/40"
+                        className="flex items-center gap-3 rounded-lg border border-line bg-surface p-2 transition-colors hover:border-forest/40 hover:bg-sand/40"
                       >
-                        <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-[#f3eee6]">
-                          <Image src={p.images[0]} alt="" fill sizes="64px" className="object-contain" />
+                        <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-surface-2">
+                          {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="64px" className="object-contain" />}
                         </span>
                         <span className="flex min-w-0 flex-col leading-tight">
                           <span className="text-xs font-semibold tracking-wider text-gold-dark uppercase">
                             {getCategory(p.category)?.name}
                           </span>
                           <span className="mt-0.5 truncate font-semibold">{p.name}</span>
-                          <span className="mt-1 text-sm font-bold tabular-nums">{formatINR(p.price)}</span>
+                          <span className="mt-1 text-sm text-muted">
+                            <span className="font-semibold text-ink tabular-nums">{formatINR(p.price)}</span>
+                            {p.code ? ` · ${p.code}` : ""}
+                          </span>
                         </span>
                       </Link>
                     </li>

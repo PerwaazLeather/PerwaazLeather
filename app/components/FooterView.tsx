@@ -1,7 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { categoryHref, navLinks, telHref } from "@/lib/data";
+import { categoryHref, footerLinks, telHref } from "@/lib/data";
 import type { Category, StoreSettings } from "@/lib/types";
 import {
   FacebookIcon,
@@ -19,21 +18,18 @@ import Logo from "./Logo";
 const socialLinks = (s: StoreSettings) =>
   [
     { label: "Instagram", url: s.instagram, icon: InstagramIcon },
+    { label: "LinkedIn", url: s.linkedin, icon: LinkedinIcon },
     { label: "Facebook", url: s.facebook, icon: FacebookIcon },
     { label: "YouTube", url: s.youtube, icon: YoutubeIcon },
-    { label: "LinkedIn", url: s.linkedin, icon: LinkedinIcon },
-  ].filter((x) => x.url);
+  ];
 
-// Online payments go through Razorpay.
-const payments = ["UPI", "Cards", "Net Banking", "Cash on Delivery"];
-
-const heading = "mb-3 font-semibold text-white";
-const link = "inline-flex min-h-9 items-center text-white/85 hover:text-gold";
+const heading = "mb-3 text-base font-bold";
+const link = "inline-flex min-h-9 items-center text-ink/90 hover:text-gold";
 
 type FooterLink = { label: string; href: string };
 
 /** A footer link list: an accordion on phones, an always-open column from 640px up. */
-function LinkGroup({ title, links }: { title: string; links: FooterLink[] }) {
+function LinkGroup({ title, links, className = "" }: { title: string; links: FooterLink[]; className?: string }) {
   const list = (
     <ul>
       {links.map((l) => (
@@ -46,9 +42,9 @@ function LinkGroup({ title, links }: { title: string; links: FooterLink[] }) {
     </ul>
   );
   return (
-    <nav aria-label={title}>
+    <nav aria-label={title} className={className}>
       <details className="group sm:hidden">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-semibold text-white [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">
           {title}
           <PlusIcon className="size-5 group-open:hidden" />
           <MinusIcon className="hidden size-5 group-open:block" />
@@ -67,89 +63,73 @@ export type FooterProps = { store: StoreSettings; categories: Category[] };
 
 /** The footer itself, without data loading, so the admin preview can render it too. */
 export default function FooterView({ store, categories, year }: FooterProps & { year: ReactNode }) {
-  const socials = socialLinks(store);
+  const column = "lg:border-l lg:border-line lg:pl-[clamp(1.5rem,3vw,3.5rem)]";
+  const contact = "flex min-h-9 items-center gap-3";
   return (
-    <footer id="contact" className="relative isolate overflow-hidden bg-forest-dark text-sm text-white/85">
-      <Image
-        src="/images/footer-udaipur.png"
-        alt=""
-        width={1774}
-        height={887}
-        sizes="50vw"
-        className="pointer-events-none absolute bottom-8 right-0 -z-10 w-[min(55%,760px)] opacity-25"
-      />
-
-      <div className="container-site grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr] lg:py-14">
+    <footer id="contact" className="border-t border-line bg-cream text-sm">
+      <div className="container-site grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr] lg:py-12">
         <div>
-          <Logo light />
-          <p className="mt-4 text-white/85">
-            Handcrafted leather bags, totes, sling bags, diaries and travel
-            essentials from Udaipur, Rajasthan.
-          </p>
-          {socials.length > 0 && (
-            <ul className="mt-4 flex gap-2">
-              {socials.map(({ label, url, icon: Icon }) => (
-                <li key={label}>
+          <Logo />
+          <p className="mt-4 max-w-[34ch] text-base text-ink/90">Premium Buffalo Leather Goods, Handcrafted in India.</p>
+          <ul className="mt-3 -ml-2.5 flex gap-1">
+            {socialLinks(store).map(({ label, url, icon: Icon }) => (
+              <li key={label}>
+                {url ? (
                   <a
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="grid size-11 place-items-center rounded-full hover:bg-white/10 hover:text-gold"
+                    className="grid size-11 place-items-center rounded-full hover:text-gold"
                   >
-                    <Icon className="size-5" />
+                    <Icon className="size-6" />
                   </a>
-                </li>
-              ))}
-            </ul>
-          )}
+                ) : (
+                  // Becomes a link once the address is set in the store settings.
+                  <span aria-hidden="true" className="grid size-11 place-items-center">
+                    <Icon className="size-6" />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="divide-y divide-white/15 border-y border-white/15 sm:contents sm:divide-y-0">
-          <LinkGroup title="Quick Links" links={navLinks} />
-          <LinkGroup
-            title="Categories"
-            links={categories.map((c) => ({ label: c.name, href: categoryHref(c.slug) }))}
-          />
+        <div className="divide-y divide-line border-y border-line sm:contents sm:divide-y-0">
+          <LinkGroup title="Quick Links" links={footerLinks} className={column} />
+          <LinkGroup title="Collections" links={categories.map((c) => ({ label: c.name, href: categoryHref(c.slug) }))} />
         </div>
 
-        <address className="not-italic">
-          <h2 className={heading}>Contact Us</h2>
-          <ul className="space-y-3">
-            <li className="flex gap-3">
-              <MapPinIcon className="mt-0.5 size-5 shrink-0" />
-              <span>{store.address}</span>
-            </li>
+        <address className={`not-italic ${column}`}>
+          <h2 className={heading}>Get in Touch</h2>
+          <ul>
             <li>
-              <a href={`mailto:${store.email}`} className="flex gap-3 break-all hover:text-gold">
-                <MailIcon className="mt-0.5 size-5 shrink-0" />
+              <a href={`mailto:${store.email}`} className={`${contact} break-all hover:text-gold`}>
+                <MailIcon className="size-5 shrink-0 text-gold" />
                 {store.email}
               </a>
             </li>
             <li>
-              <a href={telHref(store.phone)} className="flex gap-3 hover:text-gold">
-                <PhoneIcon className="mt-0.5 size-5 shrink-0" />
+              <a href={telHref(store.phone)} className={`${contact} hover:text-gold`}>
+                <PhoneIcon className="size-5 shrink-0 text-gold" />
                 {store.phone}
               </a>
+            </li>
+            <li className={contact}>
+              <MapPinIcon className="size-5 shrink-0 text-gold" />
+              {store.address}
             </li>
           </ul>
         </address>
       </div>
 
-      <div className="border-t border-white/15">
-        <div className="container-site flex flex-col items-center justify-between gap-3 py-4 text-xs sm:flex-row">
-          <p>© {year} Art Emporium. All Rights Reserved.</p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span>Payment Accepted:</span>
-            <ul className="flex gap-1.5">
-              {payments.map((p) => (
-                <li key={p} className="rounded bg-white px-1.5 py-0.5 text-[0.7rem] font-bold text-forest">
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      {/* Leather strip with a stitched, curved top edge */}
+      <div className="leather-grain" style={{ backgroundColor: "#4a2212" }}>
+        <svg aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none" className="block h-[clamp(28px,4vw,72px)] w-full">
+          <path d="M0 0H1440V8C1180 14 1000 52 640 48 380 45 200 30 0 36Z" className="fill-cream" />
+          <path d="M1440 8C1180 14 1000 52 640 48 380 45 200 30 0 36" fill="none" stroke="#c99a57" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <p className="mx-auto px-4 pt-2 pb-6 text-center">© {year} Perwaaz Leather. All Rights Reserved.</p>
       </div>
     </footer>
   );

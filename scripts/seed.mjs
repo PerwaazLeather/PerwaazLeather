@@ -29,7 +29,7 @@ async function upload(localPath, folder) {
   const form = new FormData();
   form.append("file", new Blob([file]), path.basename(localPath));
   form.append("fileName", path.basename(localPath));
-  form.append("folder", `/art-emporium/${folder}`);
+  form.append("folder", `/duzberry/${folder}`);
   form.append("useUniqueFileName", "false");
   const res = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
     method: "POST",

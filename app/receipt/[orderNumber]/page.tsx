@@ -10,7 +10,7 @@ import { db } from "@/lib/server/supabase";
 import PrintButton from "./PrintButton";
 
 export const metadata: Metadata = {
-  title: "Order Receipt | Art Emporium",
+  title: "Order Receipt | Perwaaz Leather",
   robots: { index: false },
 };
 

@@ -2,56 +2,46 @@ import Image from "next/image";
 import Link from "next/link";
 import { categoryHref } from "@/lib/data";
 import type { Category } from "@/lib/types";
+import CollectionHeading from "./CollectionHeading";
 
-/** The "Shop by Category" grid, also used by the admin preview. */
+/** The collection tiles, also used by the admin preview. */
 export default function CategoriesView({
   categories,
-  title = "Shop by Category",
+  title = "Our Collections",
+  text = "A versatile range of premium buffalo leather products for everyday use and gifting.",
 }: {
   categories: Category[];
   title?: string;
+  text?: string;
 }) {
   if (categories.length === 0) return null;
   return (
-    <section id="categories" aria-labelledby="categories-title" className="section-y pb-0!">
+    <section id="collections" aria-labelledby="collections-title" className="section-y pb-0!">
       <div className="container-site">
-        <div className="flex items-center justify-center gap-4 sm:gap-6">
-          <span aria-hidden="true" className="h-px w-12 bg-line sm:w-28" />
-          <h2 id="categories-title" className="text-center font-serif text-h2 font-semibold">
-            {title}
-          </h2>
-          <span aria-hidden="true" className="h-px w-12 bg-line sm:w-28" />
-        </div>
+        <CollectionHeading id="collections-title" title={title} text={text} />
 
         {/* Mobile/tablet: 2 columns (odd last tile spans both). Laptop+: 4 columns. */}
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-10 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-8 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
           {categories.map((c, i) => {
             const lastOdd = categories.length % 2 === 1 && i === categories.length - 1;
             return (
               <li key={c.slug} className={lastOdd ? "col-span-2 lg:col-span-1" : ""}>
                 <Link
                   href={categoryHref(c.slug)}
-                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-[#f3eee6] shadow-sm transition-shadow hover:shadow-md"
+                  className={`group relative block overflow-hidden rounded-xl border border-[#8a6238] bg-surface-2 transition-colors hover:border-gold ${lastOdd ? "aspect-[2/1] lg:aspect-square" : "aspect-square"}`}
                 >
-                  <div
-                    className={`relative w-full ${lastOdd ? "aspect-[2/1] lg:aspect-square" : "aspect-square"}`}
-                  >
-                    {c.image && (
+                  {c.image && (
                     <Image
                       src={c.image}
-                      alt={c.name}
+                      alt=""
                       fill
-                      sizes={
-                        lastOdd
-                          ? "(max-width: 1023px) 100vw, 25vw"
-                          : "(max-width: 1023px) 50vw, 25vw"
-                      }
-                      className="object-contain transition-transform duration-300 [@media(hover:hover)]:group-hover:scale-105"
+                      sizes={lastOdd ? "(max-width: 1023px) 100vw, 25vw" : "(max-width: 1023px) 50vw, 25vw"}
+                      className="object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-105"
                     />
-                    )}
-                  </div>
-                  <span className="flex min-h-12 items-center justify-center gap-2 px-2 pb-3 text-sm font-semibold sm:text-base">
-                    {c.name}
+                  )}
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 pt-12 pb-3 sm:px-5 sm:pb-5">
+                    <span className="block font-serif text-lg leading-tight font-medium sm:text-xl">{c.name}</span>
+                    <span className="block font-serif text-sm text-ink/90 sm:text-base">Collection</span>
                   </span>
                 </Link>
               </li>

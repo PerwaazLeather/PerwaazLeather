@@ -47,11 +47,7 @@ export default function WishlistView() {
             >
               Clear wishlist
             </button>
-            <button
-              type="button"
-              onClick={addAll}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-dark"
-            >
+            <button type="button" onClick={addAll} className="btn-gold min-h-11!">
               {movedAll ? (
                 <>
                   <CheckIcon className="size-4" strokeWidth={2.4} />
@@ -71,7 +67,7 @@ export default function WishlistView() {
       {!ready ? (
         <div className="mt-8 h-40 animate-pulse rounded-xl bg-sand" aria-label="Loading wishlist" />
       ) : items.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-line bg-white px-6 py-12 text-center">
+        <div className="mt-8 rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center">
           <HeartIcon className="mx-auto size-12 text-leather" strokeWidth={1.3} />
           <p className="mx-auto mt-4 font-semibold">Your wishlist is empty.</p>
           <p className="mx-auto mt-1 text-sm text-muted">
@@ -79,7 +75,7 @@ export default function WishlistView() {
           </p>
           <Link
             href="/shop"
-            className="mt-6 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+            className="mt-6 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
           >
             Explore Products
           </Link>

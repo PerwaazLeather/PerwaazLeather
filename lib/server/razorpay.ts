@@ -6,7 +6,7 @@ import { env } from "./env";
 const API = "https://api.razorpay.com/v1";
 
 /** Marks Razorpay orders made by this site, so a stray payment is only ever refunded if it is ours. */
-export const RZP_SOURCE = "art-emporium";
+export const RZP_SOURCE = "duzberry";
 
 export type RzpPayment = {
   id: string;

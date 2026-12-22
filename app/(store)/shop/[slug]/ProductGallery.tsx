@@ -22,7 +22,7 @@ export default function ProductGallery({ slug, images, name }: { slug: string; i
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-line bg-[#f3eee6]">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-line bg-surface-2">
         <button
           type="button"
           onClick={() => setViewerOpen(true)}
@@ -59,7 +59,7 @@ export default function ProductGallery({ slug, images, name }: { slug: string; i
                 onClick={() => setActive(i)}
                 aria-label={`Show image ${i + 1} of ${images.length}`}
                 aria-current={i === active}
-                className="relative block aspect-square w-full overflow-hidden rounded-lg border-2 border-transparent bg-[#f3eee6] aria-[current=true]:border-forest"
+                className="relative block aspect-square w-full overflow-hidden rounded-lg border-2 border-transparent bg-surface-2 aria-[current=true]:border-forest"
               >
                 <Image src={src} alt="" fill sizes="120px" className="object-cover" />
               </button>

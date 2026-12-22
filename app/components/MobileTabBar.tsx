@@ -25,7 +25,7 @@ function TabIcon({ icon: Icon, badge, active }: { icon: Icon; badge?: number; ac
     <span className="relative">
       <Icon className="size-6" strokeWidth={active ? 2 : 1.6} />
       {!!badge && (
-        <span className="absolute -right-2.5 -top-1.5 grid min-w-[1.125rem] place-items-center rounded-full bg-leather px-1 text-[0.65rem] font-semibold leading-[1.125rem] text-white tabular-nums">
+        <span className="absolute -right-2.5 -top-1.5 grid min-w-[1.125rem] place-items-center rounded-full bg-leather px-1 text-[0.65rem] font-semibold leading-[1.125rem] text-on-accent tabular-nums">
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -55,7 +55,7 @@ function MobileTabBarView({ pathname }: { pathname: string }) {
 
   const links: { href: string; label: string; icon: Icon; badge?: number; active: boolean }[] = [
     { href: "/", label: "Home", icon: HomeIcon, active: pathname === "/" },
-    { href: "/shop", label: "Shop", icon: GridIcon, active: pathname === "/shop" },
+    { href: "/shop", label: "Products", icon: GridIcon, active: pathname === "/shop" },
     { href: "/wishlist", label: "Wishlist", icon: HeartIcon, badge: wishlist.count, active: pathname === "/wishlist" },
     { href: "/cart", label: "Cart", icon: CartIcon, badge: count, active: pathname === "/cart" },
   ];
@@ -83,7 +83,7 @@ function MobileTabBarView({ pathname }: { pathname: string }) {
 
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgba(31,41,55,0.18)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgba(31,41,55,0.18)] backdrop-blur md:hidden"
       >
         <ul className="mx-auto flex max-w-xl">
           {links.slice(0, 2).map(linkEl)}

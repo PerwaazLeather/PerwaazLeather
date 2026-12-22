@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { DEFAULT_FILTERS, ShopFromUrl, ShopView } from "./ShopView";
 
 export const metadata: Metadata = {
-  title: "Shop | Art Emporium",
+  title: "Products | Perwaaz Leather",
   description:
-    "Shop handcrafted leather bags, totes, sling bags, diaries and duffle bags from Udaipur, Rajasthan.",
+    "Shop buffalo leather watch cases, backpacks, handbags and accessories.",
 };
 
 export default function ShopPage() {

@@ -1,8 +1,10 @@
 import "server-only";
 import { cleanAbout, cleanContact, cleanHome, type PageContent } from "@/lib/content";
 import { cacheLife, cacheTag } from "next/cache";
-import { sampleTestimonials } from "../data";
+import { DEFAULT_DELIVERY, DEFAULT_STORE } from "../data";
+import { staticCategories, staticHeroSlides, staticProducts } from "../static-data";
 import type { Category, HeroSlide, Product, PublicReview, StoreData, Testimonial } from "../types";
+import { env } from "./env";
 import { PRODUCT_COLUMNS, toCategory, toDelivery, toHeroSlide, toProduct, toStore } from "./mappers";
 import { db, must } from "./supabase";
 
@@ -20,6 +22,7 @@ export async function getCatalog(): Promise<{ categories: Category[]; products: 
   "use cache";
   cacheTag(TAGS.catalog, TAGS.reviews);
   cacheLife("hours");
+  if (!env.hasDatabase) return { categories: staticCategories, products: staticProducts };
 
   const [cats, prods, reviews] = await Promise.all([
     db().from("categories").select("*").eq("is_active", true).order("sort_order").order("name"),
@@ -57,6 +60,7 @@ export async function getSettings() {
   "use cache";
   cacheTag(TAGS.settings);
   cacheLife("hours");
+  if (!env.hasDatabase) return { store: DEFAULT_STORE, delivery: DEFAULT_DELIVERY };
   const rows = must(await db().from("settings").select("key, value")) ?? [];
   const get = (k: string) => rows.find((r) => r.key === k)?.value;
   return { store: toStore(get("store")), delivery: toDelivery(get("delivery")) };
@@ -67,6 +71,7 @@ export async function getPageContent(): Promise<PageContent> {
   "use cache";
   cacheTag(TAGS.settings);
   cacheLife("hours");
+  if (!env.hasDatabase) return { home: cleanHome(null), about: cleanAbout(null), contact: cleanContact(null) };
   const rows = must(await db().from("settings").select("key, value").in("key", ["home", "about", "contact"])) ?? [];
   const get = (k: string) => rows.find((r) => r.key === k)?.value;
   return { home: cleanHome(get("home")), about: cleanAbout(get("about")), contact: cleanContact(get("contact")) };
@@ -81,6 +86,7 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
   "use cache";
   cacheTag(TAGS.hero);
   cacheLife("hours");
+  if (!env.hasDatabase) return staticHeroSlides;
   const rows = must(
     await db().from("hero_slides").select("*").eq("is_active", true).order("sort_order").order("created_at"),
   );
@@ -92,6 +98,7 @@ export async function getProductReviews(productId: string): Promise<PublicReview
   "use cache";
   cacheTag(TAGS.reviews);
   cacheLife("hours");
+  if (!env.hasDatabase) return [];
   const rows = must(
     await db()
       .from("reviews")
@@ -111,11 +118,12 @@ export async function getProductReviews(productId: string): Promise<PublicReview
   }));
 }
 
-/** Reviews marked "Show on homepage", or the sample ones until there are some. */
+/** Reviews marked "Show on homepage", or none. */
 export async function getTestimonials(): Promise<Testimonial[]> {
   "use cache";
   cacheTag(TAGS.reviews);
   cacheLife("hours");
+  if (!env.hasDatabase) return [];
   const rows = must(
     await db()
       .from("reviews")
@@ -125,6 +133,5 @@ export async function getTestimonials(): Promise<Testimonial[]> {
       .order("created_at", { ascending: false })
       .limit(12),
   );
-  if (!rows || rows.length === 0) return sampleTestimonials;
-  return rows.map((r) => ({ name: r.name, rating: r.rating, quote: r.body }));
+  return (rows ?? []).map((r) => ({ name: r.name, rating: r.rating, quote: r.body }));
 }

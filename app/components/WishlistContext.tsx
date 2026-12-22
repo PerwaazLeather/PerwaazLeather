@@ -16,7 +16,7 @@ type WishlistContextValue = {
 };
 
 const WishlistContext = createContext<WishlistContextValue | null>(null);
-const STORAGE_KEY = "art-emporium-wishlist";
+const STORAGE_KEY = "duzberry-wishlist";
 
 // Wishlist kept in the browser (localStorage), like the cart.
 /** `persist={false}` keeps the wishlist in memory only (used by the admin preview). */

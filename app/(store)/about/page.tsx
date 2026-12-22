@@ -3,9 +3,9 @@ import AboutView from "@/app/components/AboutView";
 import { getPageContent, getSettings } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
-  title: "About Us | Art Emporium",
+  title: "About Us | Perwaaz Leather",
   description:
-    "Art Emporium makes handcrafted leather bags, totes, sling bags, diaries and travel goods in Udaipur, Rajasthan. Meet the craft behind every piece.",
+    "Perwaaz Leather makes premium buffalo leather goods in Kanpur, India.",
 };
 
 // The text and photos are edited in the admin panel under Pages.

@@ -23,16 +23,16 @@ export default function AboutView({ content, store }: { content: AboutContent; s
             {intro.eyebrow && <p className={`mt-6 ${eyebrow}`}>{intro.eyebrow}</p>}
             <h1 className="mt-2 max-w-[18ch] font-serif text-h1 font-semibold text-balance">{intro.title}</h1>
             {intro.text && <p className="mt-5 whitespace-pre-line text-ink">{intro.text}</p>}
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="btn-row mt-7">
               <Link
                 href="/shop"
-                className="inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+                className="inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
               >
-                Shop the Collection
+                View Our Products
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-white"
+                className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-on-accent"
               >
                 Contact Us
               </Link>
@@ -53,7 +53,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
       </section>
 
       {story.show && story.paragraphs.length > 0 && (
-        <section aria-labelledby="story-title" className="section-y bg-white">
+        <section aria-labelledby="story-title" className="section-y bg-surface">
           <div className="container-site grid gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-5">
               {story.eyebrow && <p className={eyebrow}>{story.eyebrow}</p>}
@@ -83,7 +83,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
               {values.items.map(({ icon, title, text }, i) => (
                 <li
                   key={i}
-                  className={`h-full rounded-xl border border-line bg-white p-4 sm:p-6 ${values.items.length % 2 === 1 && i === values.items.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}
+                  className={`h-full rounded-xl border border-line bg-surface p-4 sm:p-6 ${values.items.length % 2 === 1 && i === values.items.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}
                 >
                   <ContentIcon name={icon} className="size-10 text-leather sm:size-12" strokeWidth={1.3} />
                   <h3 className="mt-4 text-base font-semibold sm:text-lg">{title}</h3>
@@ -96,7 +96,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
       )}
 
       {process.show && process.steps.length > 0 && (
-        <section id="process" aria-labelledby="process-title" className="section-y scroll-mt-28 bg-white">
+        <section id="process" aria-labelledby="process-title" className="section-y scroll-mt-28 bg-surface">
           <div className={`container-site grid gap-8 ${photos.length ? "lg:grid-cols-2 lg:gap-[clamp(2rem,4vw,5rem)]" : ""}`}>
             {photos.length > 0 && (
               // Collage: one tall photo + two stacked (or fewer, side by side); stretches to the height of the steps.
@@ -127,7 +127,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
               <ol className="mt-6 space-y-5">
                 {process.steps.map((s, i) => (
                   <li key={i} className="flex gap-4">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-forest font-serif text-lg font-semibold text-gold">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full border border-gold bg-surface-2 font-serif text-lg font-semibold text-gold">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <div>
@@ -143,15 +143,7 @@ export default function AboutView({ content, store }: { content: AboutContent; s
       )}
 
       {visit.show && store.address && (
-        <section aria-labelledby="visit-title" className="relative isolate overflow-hidden bg-forest text-white">
-          <Image
-            src="/images/footer-udaipur.png"
-            alt=""
-            width={1774}
-            height={887}
-            sizes="60vw"
-            className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[min(90%,900px)] opacity-20"
-          />
+        <section aria-labelledby="visit-title" className="leather-grain border-t border-line" style={{ backgroundColor: "#4a2212" }}>
           <div className="container-site section-y">
             {visit.eyebrow && (
               <p className="text-xs font-semibold tracking-[0.25em] text-gold uppercase sm:text-sm">{visit.eyebrow}</p>
@@ -159,22 +151,22 @@ export default function AboutView({ content, store }: { content: AboutContent; s
             <h2 id="visit-title" className="mt-2 max-w-[20ch] font-serif text-h2 font-semibold">
               {visit.title}
             </h2>
-            <p className="mt-4 flex max-w-[50ch] gap-3 text-white/90">
+            <p className="mt-4 flex max-w-[50ch] gap-3 text-ink">
               <MapPinIcon className="mt-1 size-5 shrink-0 text-gold" />
               {store.address}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="btn-row mt-7">
               <a
                 href={mapsLink(store.address)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center rounded-md bg-gold px-6 font-semibold text-forest hover:bg-[#ecd197]"
+                className="inline-flex min-h-12 items-center rounded-md bg-gold px-6 font-semibold text-on-accent hover:bg-forest-dark"
               >
                 Get Directions
               </a>
               <Link
                 href="/contact"
-                className="inline-flex min-h-12 items-center rounded-md border-2 border-white/80 px-6 font-semibold text-white hover:bg-white hover:text-forest"
+                className="inline-flex min-h-12 items-center rounded-md border-2 border-ink/70 px-6 font-semibold text-ink hover:bg-black/30"
               >
                 Contact Us
               </Link>

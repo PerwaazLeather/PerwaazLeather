@@ -19,7 +19,7 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "art-emporium-cart";
+const STORAGE_KEY = "duzberry-cart";
 
 const clamp = (n: number) => Math.max(1, Math.min(MAX_QTY, Math.round(n)));
 

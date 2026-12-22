@@ -20,7 +20,7 @@ function StarRow({ value, className }: { value: number; className: string }) {
   return (
     <span className="flex gap-0.5" role="img" aria-label={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <StarIcon key={n} className={`${className} ${n <= Math.round(value) ? "text-[#e0a526]" : "text-[#e8dcc4]"}`} />
+        <StarIcon key={n} className={`${className} ${n <= Math.round(value) ? "text-[#e0a526]" : "text-line"}`} />
       ))}
     </span>
   );
@@ -127,7 +127,7 @@ export default function Reviews({
 
   const shown = hover || rating;
   const input =
-    "mt-1 block min-h-12 w-full rounded-md border border-line bg-white px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
+    "mt-1 block min-h-12 w-full rounded-md border border-line bg-surface px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
   const err = (k: keyof typeof errors) =>
     errors[k] && (
       <p id={`rv-${k}-err`} className="mt-1 text-sm text-red-700">
@@ -142,7 +142,7 @@ export default function Reviews({
           Customer Reviews
         </h2>
 
-        <div className="mt-6 grid overflow-hidden rounded-xl border border-line bg-white lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="mt-6 grid overflow-hidden rounded-xl border border-line bg-surface lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           {/* Summary */}
           <div className="flex flex-col items-center gap-3 border-b border-line p-6 text-center sm:p-8 lg:items-start lg:border-r lg:border-b-0 lg:text-left">
             {reviews.length > 0 ? (
@@ -157,7 +157,7 @@ export default function Reviews({
               </>
             ) : (
               <>
-                <span className="flex gap-1 text-[#e8dcc4]" role="img" aria-label="No ratings yet">
+                <span className="flex gap-1 text-line" role="img" aria-label="No ratings yet">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <StarIcon key={n} className="size-7" />
                   ))}
@@ -170,7 +170,7 @@ export default function Reviews({
                 type="button"
                 onClick={() => setMode("form")}
                 ref={writeRef}
-                className="mt-2 inline-flex min-h-12 items-center justify-center rounded-md border-2 border-forest px-6 font-semibold text-forest transition-colors hover:bg-forest hover:text-white"
+                className="mt-2 inline-flex min-h-12 items-center justify-center rounded-md border-2 border-forest px-6 font-semibold text-forest transition-colors hover:bg-forest hover:text-on-accent"
               >
                 Write a Review
               </button>
@@ -179,7 +179,7 @@ export default function Reviews({
               <div className="mt-2 flex flex-col items-center gap-2 lg:items-start">
                 <Link
                   href={`/account?next=${encodeURIComponent(`/shop/${productSlug}#reviews`)}`}
-                  className="inline-flex min-h-12 items-center justify-center rounded-md border-2 border-forest px-6 font-semibold text-forest transition-colors hover:bg-forest hover:text-white"
+                  className="inline-flex min-h-12 items-center justify-center rounded-md border-2 border-forest px-6 font-semibold text-forest transition-colors hover:bg-forest hover:text-on-accent"
                 >
                   Log In to Write a Review
                 </Link>
@@ -236,7 +236,7 @@ export default function Reviews({
 
             {mode === "done" && (
               <div className="flex h-full flex-col items-center justify-center py-4 text-center" role="status">
-                <span className="grid size-14 place-items-center rounded-full bg-[#dcebd9] text-forest">
+                <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-forest">
                   <CheckIcon className="size-7" strokeWidth={2.2} />
                 </span>
                 <h3 tabIndex={-1} className="mt-4 text-lg font-semibold outline-none">
@@ -273,7 +273,7 @@ export default function Reviews({
                             {n} {n === 1 ? "star" : "stars"}, {LABELS[n]}
                           </span>
                           <StarIcon
-                            className={`size-8 transition-colors ${n <= shown ? "text-[#e0a526]" : "text-[#e8dcc4]"}`}
+                            className={`size-8 transition-colors ${n <= shown ? "text-[#e0a526]" : "text-line"}`}
                           />
                         </label>
                       ))}
@@ -316,7 +316,7 @@ export default function Reviews({
                   </p>
                 )}
 
-                <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <div className="mt-5 flex justify-end gap-3">
                   <button
                     type="button"
                     onClick={close}
@@ -327,7 +327,7 @@ export default function Reviews({
                   <button
                     type="submit"
                     disabled={status === "sending"}
-                    className="inline-flex min-h-12 items-center justify-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark disabled:opacity-60"
+                    className="inline-flex min-h-12 items-center justify-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark disabled:opacity-60"
                   >
                     {status === "sending" ? "Submitting…" : "Submit Review"}
                   </button>

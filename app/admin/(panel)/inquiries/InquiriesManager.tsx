@@ -10,7 +10,7 @@ import { Badge, btn, EmptyState, formatDate } from "../../_ui/ui";
 const TOPICS: Record<string, string> = {
   product: "Product question",
   order: "Help with an order",
-  custom: "Custom or bulk order",
+  custom: "Custom order",
   other: "Something else",
 };
 
@@ -75,7 +75,7 @@ export default function InquiriesManager({ inquiries }: { inquiries: AdminInquir
                       Call
                     </a>
                     <a
-                      href={whatsappLink(`91${m.phone}`, `Hi ${m.name}, this is Art Emporium replying to your message.`)}
+                      href={whatsappLink(`91${m.phone}`, `Hi ${m.name}, this is Perwaaz Leather replying to your message.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={btn.secondary}
@@ -85,7 +85,7 @@ export default function InquiriesManager({ inquiries }: { inquiries: AdminInquir
                   </>
                 )}
                 {m.email && (
-                  <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Art Emporium")}`} className={btn.secondary}>
+                  <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Perwaaz Leather")}`} className={btn.secondary}>
                     Email
                   </a>
                 )}

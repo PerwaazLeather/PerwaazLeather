@@ -1,28 +1,29 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Lato, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const lato = Lato({
+  variable: "--font-lato",
   subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
-  title: "Art Emporium | Handcrafted Leather Goods from Udaipur",
+  title: "Perwaaz Leather | Premium Buffalo Leather Goods",
   description:
-    "Premium handcrafted leather bags, totes, sling bags, diaries and travel essentials from Udaipur, Rajasthan.",
+    "Shop premium buffalo leather watch cases, backpacks, handbags and accessories, handcrafted in Kanpur, India.",
 };
 
 // The storefront frame is in app/(store)/layout.tsx; the admin panel has its own.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${lato.variable} ${sourceSerif.variable}`}>
       <body className="min-h-screen">{children}
       </body>
     </html>

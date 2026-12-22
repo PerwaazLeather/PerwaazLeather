@@ -58,7 +58,7 @@ export default function PreviewFrame() {
     <StoreProvider value={msg.store}>
       <CartProvider persist={false}>
         <WishlistProvider persist={false}>
-          <div onClickCapture={stopLinks} onSubmitCapture={stopSubmit}>
+          <div className="storefront" onClickCapture={stopLinks} onSubmitCapture={stopSubmit}>
             <Body msg={msg} />
           </div>
         </WishlistProvider>

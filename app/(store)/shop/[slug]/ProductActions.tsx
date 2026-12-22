@@ -9,6 +9,7 @@ import { useCart } from "@/app/components/CartContext";
 import { CartIcon, CheckIcon, HeartIcon, MinusIcon, PlusIcon } from "@/app/components/Icons";
 import { useWishlist } from "@/app/components/WishlistContext";
 
+/** Quantity, Add to Cart, Buy Now and wishlist. */
 export default function ProductActions({ product, color }: { product: Product; color: ProductColor | null }) {
   const { add, items } = useCart();
   const key = cartKey(product.slug, color?.id);
@@ -69,17 +70,12 @@ export default function ProductActions({ product, color }: { product: Product; c
     </>
   );
 
-  const addBtn =
-    "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-forest px-4 font-semibold text-white transition-colors hover:bg-forest-dark";
-  const buyBtn =
-    "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-gold px-4 font-semibold text-forest transition-colors hover:bg-[#ecd197]";
-
   return (
     <>
       <div ref={inlineRef} className="space-y-4">
         <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${soldOut ? "hidden" : ""}`}>
           <span className="text-sm font-semibold">Quantity</span>
-          <div className="flex items-center rounded-md border border-line bg-white">
+          <div className="flex items-center rounded-md border border-line bg-surface">
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -107,12 +103,10 @@ export default function ProductActions({ product, color }: { product: Product; c
           {qty > 1 && (
             <p className="ml-auto text-right leading-tight" aria-live="polite">
               <span className="block text-sm text-muted">
-                Total <span className="font-bold text-ink text-base tabular-nums">{formatINR(total)}</span>
+                Total <span className="text-base font-bold text-ink tabular-nums">{formatINR(total)}</span>
               </span>
               {savings > 0 && (
-                <span className="text-xs font-semibold text-forest tabular-nums">
-                  You save {formatINR(savings)}
-                </span>
+                <span className="text-xs font-semibold text-gold tabular-nums">You save {formatINR(savings)}</span>
               )}
             </p>
           )}
@@ -123,11 +117,16 @@ export default function ProductActions({ product, color }: { product: Product; c
             {color ? `${color.name} is out of stock` : "Out of stock"}
           </p>
         ) : (
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={handleAdd} disabled={limit === 0} className={`${addBtn} text-base disabled:opacity-60`}>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={handleAdd}
+              disabled={limit === 0}
+              className="btn-outline flex-1 disabled:opacity-60"
+            >
               {limit === 0 && !added ? "All in your cart" : addLabel}
             </button>
-            <button type="button" onClick={handleBuy} className={`${buyBtn} text-base`}>
+            <button type="button" onClick={handleBuy} className="btn-gold flex-1">
               Buy Now
             </button>
           </div>
@@ -136,9 +135,9 @@ export default function ProductActions({ product, color }: { product: Product; c
           type="button"
           onClick={() => wishlist.toggle(product.slug)}
           aria-pressed={saved}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-line bg-white px-4 text-base font-semibold text-ink transition-colors hover:border-leather hover:text-leather"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md border border-line bg-surface px-4 font-semibold text-ink transition-colors hover:border-gold hover:text-gold"
         >
-          <HeartIcon className={`size-5 ${saved ? "fill-leather text-leather" : ""}`} />
+          <HeartIcon className={`size-5 ${saved ? "fill-gold text-gold" : ""}`} />
           {saved ? "Saved to Wishlist" : "Add to Wishlist"}
         </button>
         <span className="sr-only" aria-live="polite">
@@ -149,8 +148,8 @@ export default function ProductActions({ product, color }: { product: Product; c
       {/* Mobile sticky buy bar */}
       <div
         hidden={soldOut}
-        aria-hidden={!showBar}
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur transition-transform duration-200 lg:hidden ${
+        inert={!showBar}
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur transition-transform duration-200 lg:hidden ${
           showBar ? "translate-y-0" : "pointer-events-none translate-y-full"
         }`}
       >
@@ -170,17 +169,11 @@ export default function ProductActions({ product, color }: { product: Product; c
               type="button"
               onClick={handleAdd}
               disabled={limit === 0}
-              tabIndex={showBar ? 0 : -1}
-              className={`${addBtn} text-sm disabled:opacity-60`}
+              className="btn-outline min-h-11! flex-1 px-3! text-sm disabled:opacity-60"
             >
               {addLabel}
             </button>
-            <button
-              type="button"
-              onClick={handleBuy}
-              tabIndex={showBar ? 0 : -1}
-              className={`${buyBtn} text-sm`}
-            >
+            <button type="button" onClick={handleBuy} className="btn-gold min-h-11! flex-1 px-3! text-sm">
               Buy Now
             </button>
           </div>

@@ -1,37 +1,94 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { HomeContent } from "@/lib/content";
 import type { Product } from "@/lib/types";
+import CollectionHeading from "./CollectionHeading";
 import ProductCard from "./ProductCard";
 
-/** Featured products on the home page (the ones marked Featured in the admin). */
+/** Featured products on the home page: a swipeable row, 2 cards wide on phones and 4 from laptop up. */
 export default function FeaturedView({ products, content }: { products: Product[]; content: HomeContent["featured"] }) {
-  const featured = products.filter((p) => p.featured).slice(0, 8);
+  const featured = products.filter((p) => p.featured).slice(0, 12);
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [pages, setPages] = useState(1);
+  const [page, setPage] = useState(0);
+
+  // How many screens of cards there are depends on the width of the row.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const measure = () => {
+      if (!el.clientWidth) return; // hidden, e.g. while leaving the page
+      const max = el.scrollWidth - el.clientWidth;
+      setPages(max > 8 ? Math.ceil(max / el.clientWidth - 0.05) + 1 : 1);
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [featured.length]);
+
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setPage(max > 0 ? Math.round((el.scrollLeft / max) * (pages - 1)) : 0);
+  };
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollTo({ left: ((el.scrollWidth - el.clientWidth) * i) / Math.max(1, pages - 1), behavior: "smooth" });
+  };
+
   if (featured.length === 0) return null;
   return (
     <section id="featured" aria-labelledby="featured-title" className="section-y">
       <div className="container-site">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h2 id="featured-title" className="font-serif text-h2 font-semibold">
-            {content.title}
-          </h2>
-          {content.buttonLabel && (
-            <Link
-              href="/shop"
-              className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md border-2 border-forest bg-white px-5 text-sm font-semibold text-forest transition-colors hover:bg-forest hover:text-white sm:text-base"
-            >
-              {content.buttonLabel}
-            </Link>
-          )}
-        </div>
+        <CollectionHeading
+          id="featured-title"
+          title={content.title}
+          text="A selection of our best-selling leather products, loved by our customers."
+        />
 
-        {/* Featured products: 2 columns on mobile/tablet, 4 from laptop up */}
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-8 lg:grid-cols-4 lg:gap-[clamp(1rem,1.5vw,2rem)]">
+        <ul
+          ref={trackRef}
+          onScroll={onScroll}
+          className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto sm:gap-4 lg:mt-8 lg:gap-5"
+        >
           {featured.map((p) => (
-            <li key={p.slug}>
-              <ProductCard product={p} />
+            <li
+              key={p.slug}
+              className="w-[calc((100%-0.75rem)/2)] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3.75rem)/4)]"
+            >
+              <ProductCard product={p} sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw" />
             </li>
           ))}
         </ul>
+
+        {pages > 1 && (
+          <div className="mt-3 flex justify-center" role="group" aria-label="Featured product pages">
+            {Array.from({ length: pages }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Show page ${i + 1} of ${pages}`}
+                aria-current={i === page}
+                className="grid size-11 place-items-center"
+              >
+                <span className={`block size-2.5 rounded-full transition-colors ${i === page ? "bg-white" : "bg-gold/50 hover:bg-gold"}`} />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {content.buttonLabel && (
+          <div className="mt-5 text-center">
+            <Link href="/shop" className="btn-outline">
+              {content.buttonLabel}
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

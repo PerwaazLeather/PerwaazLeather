@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ChevronRightIcon } from "./Icons";
 
 type Crumb = { label: string; href?: string };
 
@@ -20,7 +19,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
                   {c.label}
                 </span>
               )}
-              {!last && <ChevronRightIcon className="size-3.5 shrink-0" />}
+              {!last && <span aria-hidden="true">/</span>}
             </li>
           );
         })}

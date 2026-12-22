@@ -3,9 +3,9 @@ import ContactView from "@/app/components/ContactView";
 import { getPageContent, getSettings } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Art Emporium",
+  title: "Contact Us | Perwaaz Leather",
   description:
-    "Get in touch with Art Emporium, Udaipur. Call, WhatsApp, email or send us a message about products, orders or custom pieces.",
+    "Contact Perwaaz Leather for help with a product or an order.",
 };
 
 export default async function ContactPage() {

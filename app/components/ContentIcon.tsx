@@ -2,6 +2,16 @@ import type { SVGProps } from "react";
 import type { IconName } from "@/lib/content";
 import {
   BadgeIcon,
+  BoxIcon,
+  DiamondIcon,
+  FactoryIcon,
+  GlobeIcon,
+  HandshakeIcon,
+  LayersIcon,
+  ScissorsIcon,
+  SlidersIcon,
+  UsersIcon,
+  VerifiedIcon,
   GiftIcon,
   HandsIcon,
   HeartIcon,
@@ -26,6 +36,16 @@ export const CONTENT_ICONS: Record<IconName, { label: string; Icon: (p: SVGProps
   pin: { label: "Location", Icon: MapPinIcon },
   phone: { label: "Phone", Icon: PhoneIcon },
   mail: { label: "Mail", Icon: MailIcon },
+  verified: { label: "Verified", Icon: VerifiedIcon },
+  box: { label: "Box", Icon: BoxIcon },
+  globe: { label: "Globe", Icon: GlobeIcon },
+  diamond: { label: "Diamond", Icon: DiamondIcon },
+  layers: { label: "Layers", Icon: LayersIcon },
+  scissors: { label: "Scissors", Icon: ScissorsIcon },
+  handshake: { label: "Handshake", Icon: HandshakeIcon },
+  sliders: { label: "Sliders", Icon: SlidersIcon },
+  factory: { label: "Factory", Icon: FactoryIcon },
+  users: { label: "People", Icon: UsersIcon },
 };
 
 /** One of the icons the admin can pick for highlights and promises. */

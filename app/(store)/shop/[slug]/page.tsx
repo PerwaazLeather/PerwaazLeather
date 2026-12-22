@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { categoryHref } from "@/lib/data";
 import { getCatalog, getProductReviews } from "@/lib/server/catalog";
+import { env } from "@/lib/server/env";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import ProductCard from "@/app/components/ProductCard";
 import ProductDetail from "@/app/components/ProductDetail";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   const { product } = await findProduct(slug);
   if (!product) return {};
   return {
-    title: `${product.name} | Art Emporium`,
+    title: `${product.name} | Perwaaz Leather`,
     description: product.description.slice(0, 160),
   };
 }
@@ -76,7 +77,7 @@ async function ProductContent({ params }: { params: PageProps<"/shop/[slug]">["p
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
-            { label: "Shop", href: "/shop" },
+            { label: "Products", href: "/shop" },
             ...(category ? [{ label: category.name, href: categoryHref(category.slug) }] : []),
             { label: product.name },
           ]}
@@ -84,12 +85,10 @@ async function ProductContent({ params }: { params: PageProps<"/shop/[slug]">["p
         <ProductDetail product={product} category={category} />
       </div>
 
-      <Reviews
-        productSlug={product.slug}
-        productName={product.name}
-        reviews={reviews}
-        average={product.rating}
-      />
+      {/* Reviews are stored in the database, so they wait until it is connected. */}
+      {env.hasDatabase && (
+        <Reviews productSlug={product.slug} productName={product.name} reviews={reviews} average={product.rating} />
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="section-y">

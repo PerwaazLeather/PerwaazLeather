@@ -237,7 +237,7 @@ export default function CheckoutView() {
         order_id: start.razorpayOrderId,
         amount: start.amount,
         currency: "INR",
-        name: "Art Emporium",
+        name: "Perwaaz Leather",
         description: `Order ${start.orderNumber}`,
         prefill: { name: fields.name, email: fields.email, contact: phone },
         notes: { pending_id: start.pendingId },
@@ -276,8 +276,8 @@ export default function CheckoutView() {
   if (placed) {
     return (
       <div className="container-site py-10 lg:py-16">
-        <div className="mx-auto max-w-xl rounded-2xl border border-line bg-white p-6 text-center sm:p-10">
-          <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#dcebd9] text-forest">
+        <div className="mx-auto max-w-xl rounded-2xl border border-line bg-surface p-6 text-center sm:p-10">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-surface-2 text-forest">
             <CheckIcon className="size-8" strokeWidth={2.2} />
           </span>
           <h1 className="mt-5 font-serif text-h2 font-semibold">Thank you for your order!</h1>
@@ -295,24 +295,24 @@ export default function CheckoutView() {
               <strong className="text-ink">{placed.phone}</strong> to confirm it.
             </p>
           )}
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <div className="btn-row mx-auto mt-7">
             <Link
               href={`/receipt/${encodeURIComponent(placed.orderNumber)}`}
-              className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-white"
+              className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-on-accent"
             >
               View Receipt
             </Link>
             {placed.account && (
               <Link
                 href="/account"
-                className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-white"
+                className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-on-accent"
               >
                 View My Orders
               </Link>
             )}
             <Link
               href="/shop"
-              className="inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+              className="inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
             >
               Continue Shopping
             </Link>
@@ -323,7 +323,7 @@ export default function CheckoutView() {
   }
 
   const input =
-    "mt-1 block min-h-12 w-full rounded-md border bg-white px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
+    "mt-1 block min-h-12 w-full rounded-md border bg-surface px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
 
   const field = (
     k: keyof Fields,
@@ -360,11 +360,11 @@ export default function CheckoutView() {
       {!ready ? (
         <div className="mt-8 h-40 animate-pulse rounded-xl bg-sand" aria-label="Loading" />
       ) : lines.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-line bg-white px-6 py-12 text-center">
+        <div className="mt-8 rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center">
           <p className="mx-auto font-semibold">Your cart is empty.</p>
           <Link
             href="/shop"
-            className="mt-6 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+            className="mt-6 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
           >
             Shop Now
           </Link>
@@ -372,22 +372,22 @@ export default function CheckoutView() {
       ) : loggedIn === null ? (
         <div className="mt-8 h-40 animate-pulse rounded-xl bg-sand" aria-label="Loading" />
       ) : !loggedIn ? (
-        <div className="mx-auto mt-8 max-w-xl rounded-xl border border-line bg-white px-6 py-10 text-center sm:px-10">
+        <div className="mx-auto mt-8 max-w-xl rounded-xl border border-line bg-surface px-6 py-10 text-center sm:px-10">
           <h2 className="font-serif text-xl font-semibold">Log in to place your order</h2>
           <p className="mx-auto mt-2 text-muted">
             Orders can only be placed from a customer account. Log in, or create a free account in a minute.
             Your cart will be waiting here.
           </p>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="btn-row mx-auto mt-6">
             <Link
               href="/account?next=/checkout"
-              className="inline-flex min-h-12 items-center justify-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+              className="inline-flex min-h-12 items-center justify-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
             >
               Log In or Create Account
             </Link>
             <Link
               href="/cart"
-              className="inline-flex min-h-12 items-center justify-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-white"
+              className="inline-flex min-h-12 items-center justify-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-on-accent"
             >
               Back to Cart
             </Link>
@@ -395,7 +395,7 @@ export default function CheckoutView() {
         </div>
       ) : (
         <div className="mt-6 grid items-start gap-6 lg:mt-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10">
-          <form onSubmit={onSubmit} noValidate className="rounded-xl border border-line bg-white p-5 sm:p-6">
+          <form onSubmit={onSubmit} noValidate className="rounded-xl border border-line bg-surface p-5 sm:p-6">
             <h2 className="font-serif text-xl font-semibold">Delivery Details</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">{field("name", "Full name", { autoComplete: "name" })}</div>
@@ -432,7 +432,7 @@ export default function CheckoutView() {
                 <label
                   key={m.value}
                   className={`mt-3 flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 px-4 py-3 ${
-                    method === m.value ? "border-forest bg-cream" : "border-line bg-white"
+                    method === m.value ? "border-forest bg-cream" : "border-line bg-surface"
                   }`}
                 >
                   <input
@@ -473,7 +473,7 @@ export default function CheckoutView() {
             <button
               type="submit"
               disabled={status === "sending" || status === "paying" || stockProblem}
-              className="mt-6 flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 text-base font-semibold text-white hover:bg-forest-dark disabled:opacity-60"
+              className="mt-6 flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 text-base font-semibold text-on-accent hover:bg-forest-dark disabled:opacity-60"
             >
               {status === "sending"
                 ? "Please wait…"
@@ -490,13 +490,13 @@ export default function CheckoutView() {
             </p>
           </form>
 
-          <div className="space-y-4 lg:sticky lg:top-32">
-            <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+          <div className="space-y-4 lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)]">
+            <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
               {lines.map(({ key, product, color, image, qty, lineTotal }) => (
                 <li key={key} className="flex items-center gap-3 p-3">
-                  <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-[#f3eee6]">
+                  <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-surface-2">
                     {image && <Image src={image} alt="" fill sizes="64px" className="object-contain" />}
-                    <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-forest px-1 text-[0.7rem] font-semibold leading-5 text-white">
+                    <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-forest px-1 text-[0.7rem] font-semibold leading-5 text-on-accent">
                       {qty}
                     </span>
                   </span>
@@ -509,12 +509,12 @@ export default function CheckoutView() {
               ))}
             </ul>
 
-            <div className="rounded-xl border border-line bg-white p-5">
+            <div className="rounded-xl border border-line bg-surface p-5">
               <label htmlFor="co-coupon" className="text-sm font-semibold">
                 Coupon code
               </label>
               {coupon ? (
-                <div className="mt-2 flex items-center justify-between gap-3 rounded-md bg-[#dcebd9] px-3 py-2 text-sm">
+                <div className="mt-2 flex items-center justify-between gap-3 rounded-md bg-surface-2 px-3 py-2 text-sm">
                   <span>
                     <strong className="text-forest">{coupon.code}</strong> applied
                     {coupon.description && <span className="block text-xs text-muted">{coupon.description}</span>}
@@ -545,13 +545,13 @@ export default function CheckoutView() {
                     autoComplete="off"
                     aria-invalid={!!couponError}
                     aria-describedby={couponError ? "co-coupon-err" : undefined}
-                    className="block min-h-12 w-full min-w-0 rounded-md border border-line bg-white px-3.5 text-base uppercase outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600"
+                    className="block min-h-12 w-full min-w-0 rounded-md border border-line bg-surface px-3.5 text-base uppercase outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600"
                   />
                   <button
                     type="button"
                     onClick={() => applyCoupon()}
                     disabled={couponBusy || !couponInput.trim()}
-                    className="min-h-12 shrink-0 rounded-md border-2 border-forest px-5 font-semibold text-forest hover:bg-forest hover:text-white disabled:opacity-50"
+                    className="min-h-12 shrink-0 rounded-md border-2 border-forest px-5 font-semibold text-forest hover:bg-forest hover:text-on-accent disabled:opacity-50"
                   >
                     {couponBusy ? "Checking…" : "Apply"}
                   </button>
@@ -569,7 +569,7 @@ export default function CheckoutView() {
                     {suggested.map((s) => (
                       <li
                         key={s.code}
-                        className="flex items-center justify-between gap-3 rounded-md border border-dashed border-forest/50 bg-[#f6faf4] px-3 py-2"
+                        className="flex items-center justify-between gap-3 rounded-md border border-dashed border-forest/50 bg-surface-2 px-3 py-2"
                       >
                         <span className="min-w-0 text-sm">
                           <strong className="font-mono text-forest">{s.code}</strong>

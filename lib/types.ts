@@ -36,6 +36,10 @@ export type Product = {
   stock: number;
   lowStockAt: number;
   colors: ProductColor[];
+  /** Extra details, e.g. "WC1", "7 Inch (Custom also)", "Genuine Buffalo Leather". */
+  code?: string;
+  size?: string;
+  material?: string;
   description: string;
   highlights: string[];
   featured: boolean;

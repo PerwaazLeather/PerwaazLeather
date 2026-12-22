@@ -11,16 +11,16 @@ export default function NotFound() {
         <p className="mx-auto mt-3 text-muted">
           The page you are looking for may have moved or no longer exists.
         </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <div className="btn-row mx-auto mt-7">
           <Link
             href="/shop"
-            className="inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+            className="inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
           >
             Shop All Products
           </Link>
           <Link
             href="/"
-            className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-white"
+            className="inline-flex min-h-12 items-center rounded-md border-2 border-forest px-6 font-semibold text-forest hover:bg-forest hover:text-on-accent"
           >
             Go to Home
           </Link>

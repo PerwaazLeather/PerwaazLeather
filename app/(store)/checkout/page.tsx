@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CheckoutView from "./CheckoutView";
 
 export const metadata: Metadata = {
-  title: "Checkout | Art Emporium",
+  title: "Checkout | Perwaaz Leather",
   robots: { index: false },
 };
 

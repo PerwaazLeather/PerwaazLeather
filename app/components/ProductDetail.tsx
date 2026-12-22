@@ -7,12 +7,12 @@ import { categoryHref, discountPercent, formatINR } from "@/lib/data";
 import type { Category, Product } from "@/lib/types";
 import ProductActions from "@/app/(store)/shop/[slug]/ProductActions";
 import ProductGallery from "@/app/(store)/shop/[slug]/ProductGallery";
-import { CheckIcon, GiftIcon, HandsIcon, HideIcon } from "./Icons";
+import { CheckIcon, HandsIcon, HideIcon, ShieldIcon } from "./Icons";
 
 const promises = [
-  { icon: HandsIcon, label: "Handcrafted in Udaipur" },
-  { icon: HideIcon, label: "Genuine leather" },
-  { icon: GiftIcon, label: "Perfect for gifting" },
+  { icon: HideIcon, label: "Genuine buffalo leather" },
+  { icon: HandsIcon, label: "Hand-finished" },
+  { icon: ShieldIcon, label: "Secure checkout" },
 ];
 
 /** Gallery and buying details at the top of a product page (also used by the admin preview). */
@@ -22,13 +22,18 @@ export default function ProductDetail({ product, category }: { product: Product;
   const images = imagesFor(product, colorId);
   const off = discountPercent(product.price, product.mrp);
   const stock = stockOf(product, colorId);
+  const specs = [
+    { label: "Code", value: product.code },
+    { label: "Size", value: product.size },
+    { label: "Material", value: product.material },
+  ].filter((x) => x.value);
 
   return (
     <div className="mt-5 grid items-start gap-8 lg:mt-8 lg:grid-cols-2 lg:gap-[clamp(2rem,4vw,5rem)]">
       {/* key: a new colour starts the gallery from its first photo */}
       <ProductGallery key={colorId ?? "main"} slug={product.slug} images={images} name={product.name} />
 
-      <div className="lg:sticky lg:top-32">
+      <div className="lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)]">
         {category && (
           <Link
             href={categoryHref(category.slug)}
@@ -52,10 +57,21 @@ export default function ProductDetail({ product, category }: { product: Product;
           {product.mrp > product.price && (
             <>
               <span className="text-lg text-muted line-through tabular-nums">{formatINR(product.mrp)}</span>
-              <span className="rounded bg-[#dcebd9] px-2 py-0.5 text-sm font-semibold text-forest">{off}% OFF</span>
+              <span className="rounded bg-sand px-2 py-0.5 text-sm font-semibold text-gold">{off}% OFF</span>
             </>
           )}
         </div>
+
+        {specs.length > 0 && (
+          <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+            {specs.map((x) => (
+              <div key={x.label} className="contents">
+                <dt className="text-gold">{x.label}</dt>
+                <dd>{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         {product.colors.length > 0 && (
           <fieldset className="mt-6">
@@ -69,7 +85,7 @@ export default function ProductDetail({ product, category }: { product: Product;
                 return (
                   <label
                     key={c.id}
-                    className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 bg-white py-1 pl-1 pr-3.5 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-forest ${
+                    className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 bg-surface py-1 pl-1 pr-3.5 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-forest ${
                       selected ? "border-forest" : "border-line hover:border-ink/40"
                     } ${out ? "text-muted" : ""}`}
                   >
@@ -114,7 +130,7 @@ export default function ProductDetail({ product, category }: { product: Product;
           )}
         </div>
 
-        <ul className="mt-7 grid grid-cols-3 gap-3 rounded-xl border border-line bg-white p-4">
+        <ul className="mt-7 grid grid-cols-3 gap-3 rounded-xl border border-line bg-surface p-4">
           {promises.map(({ icon: Icon, label }) => (
             <li key={label} className="flex flex-col items-center gap-2 text-center text-xs font-medium sm:text-sm">
               <Icon className="size-8 text-leather" strokeWidth={1.3} />

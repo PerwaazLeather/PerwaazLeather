@@ -12,7 +12,7 @@ export async function uploadToImageKit(file: File, folder: string, onProgress?: 
   const form = new FormData();
   form.append("file", file);
   form.append("fileName", file.name.replace(/[^\w.-]+/g, "-").slice(-80) || "photo.jpg");
-  form.append("folder", `/art-emporium/${folder}`);
+  form.append("folder", `/duzberry/${folder}`);
   form.append("useUniqueFileName", "true");
   form.append("publicKey", auth.publicKey);
   form.append("signature", auth.signature);

@@ -35,7 +35,7 @@ export function SearchView({ query }: { query: string }) {
   };
 
   const chip =
-    "inline-flex min-h-10 items-center rounded-full border border-line bg-white px-4 text-sm font-medium transition-colors hover:border-forest hover:text-forest";
+    "inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium transition-colors hover:border-forest hover:text-forest";
 
   return (
     <>
@@ -56,15 +56,15 @@ export function SearchView({ query }: { query: string }) {
                 type="search"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Search bags, totes, diaries…"
+                placeholder="Search watch cases, backpacks…"
                 autoComplete="off"
                 enterKeyHint="search"
-                className="block min-h-12 w-full rounded-md border [&::-webkit-search-cancel-button]:appearance-none border-line bg-white pl-12 pr-4 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20"
+                className="block min-h-12 w-full rounded-md border [&::-webkit-search-cancel-button]:appearance-none border-line bg-surface pl-12 pr-4 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex min-h-12 shrink-0 items-center rounded-md bg-forest px-5 font-semibold text-white hover:bg-forest-dark"
+              className="inline-flex min-h-12 shrink-0 items-center rounded-md bg-forest px-5 font-semibold text-on-accent hover:bg-forest-dark"
             >
               Search
             </button>
@@ -88,7 +88,7 @@ export function SearchView({ query }: { query: string }) {
             ))}
           </ul>
         ) : (
-          <div className={`${q ? "mt-6 rounded-xl border border-dashed border-line bg-white p-6 sm:p-10" : ""}`}>
+          <div className={`${q ? "mt-6 rounded-xl border border-dashed border-line bg-surface p-6 sm:p-10" : ""}`}>
             {q && (
               <>
                 <p className="font-semibold">No products match “{q}”.</p>
@@ -109,7 +109,7 @@ export function SearchView({ query }: { query: string }) {
                 </ul>
               </div>
               <div>
-                <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">Shop by category</h2>
+                <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">Browse collections</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {categories.map((c) => (
                     <li key={c.slug}>

@@ -13,7 +13,7 @@ export default function Newsletter({ title, text }: { title: string; text: strin
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const subject = encodeURIComponent("Newsletter subscription");
-    const body = encodeURIComponent(`Please add ${email} to the Art Emporium newsletter.`);
+    const body = encodeURIComponent(`Please add ${email} to the Perwaaz Leather newsletter.`);
     window.location.href = `mailto:${store.email}?subject=${subject}&body=${body}`;
   };
 
@@ -31,7 +31,7 @@ export default function Newsletter({ title, text }: { title: string; text: strin
             </div>
           </div>
 
-          <form onSubmit={onSubmit} className="flex w-full flex-col gap-2 sm:flex-row lg:max-w-xl">
+          <form onSubmit={onSubmit} className="flex w-full gap-2 lg:max-w-xl">
             <label htmlFor="newsletter-email" className="sr-only">
               Email address
             </label>
@@ -43,11 +43,11 @@ export default function Newsletter({ title, text }: { title: string; text: strin
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email address"
-              className="min-h-12 flex-1 rounded-md border border-line bg-white px-4 text-base outline-none placeholder:text-muted/80 focus:border-forest focus:ring-2 focus:ring-forest/20"
+              className="min-h-12 min-w-0 flex-1 rounded-md border border-line bg-surface px-4 text-base outline-none placeholder:text-muted/80 focus:border-forest focus:ring-2 focus:ring-forest/20"
             />
             <button
               type="submit"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-forest px-6 text-base font-semibold text-white transition-colors hover:bg-forest-dark"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-forest px-4 text-base font-semibold text-on-accent transition-colors hover:bg-forest-dark sm:px-6"
             >
               Subscribe
             </button>

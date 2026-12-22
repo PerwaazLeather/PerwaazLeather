@@ -18,7 +18,7 @@ const sizes = {
   },
 };
 
-/** Round white wishlist button for the top-right corner of a product image. */
+/** Round wishlist button for the top-right corner of a product image. */
 export default function WishlistHeart({
   slug,
   name,
@@ -41,7 +41,7 @@ export default function WishlistHeart({
       className={`group/heart absolute right-0 top-0 z-10 flex items-start justify-end ${s.button}`}
     >
       <span
-        className={`grid place-items-center rounded-full bg-white/95 text-ink shadow-[0_1px_4px_rgba(31,41,55,0.18)] transition-transform group-hover/heart:scale-110 group-active/heart:scale-95 ${s.circle}`}
+        className={`grid place-items-center rounded-full bg-black/35 text-ink transition-transform group-hover/heart:scale-110 group-active/heart:scale-95 ${s.circle}`}
       >
         <HeartIcon
           className={`transition-colors ${s.icon} ${liked ? "fill-leather text-leather" : ""}`}

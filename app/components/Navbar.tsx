@@ -4,12 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { categoryHref, navLinks } from "@/lib/data";
+import { categoryHref, formatINR, navLinks, type NavLink } from "@/lib/data";
 import type { Category, Product } from "@/lib/types";
 import { useCart } from "./CartContext";
 import {
   CartIcon,
-  ChevronDownIcon,
   CloseIcon,
   HeartIcon,
   MenuIcon,
@@ -23,35 +22,41 @@ import { useStore } from "./StoreContext";
 import { useWishlist } from "./WishlistContext";
 
 const iconBtn =
-  "size-11 items-center justify-center rounded-full lg:size-12 text-ink transition-colors hover:bg-sand";
+  "size-11 items-center justify-center rounded-full xl:size-12 text-ink transition-colors hover:bg-sand";
 
 const activeLine =
-  "aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-0.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-gold-dark";
+  "aria-[current=page]:text-gold aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-0.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-gold-dark";
 
-type ShopItem = { name: string; href: string; images: string[]; count: number };
+type MenuItem = { name: string; note: string; href: string; images: string[] };
 
 const countLabel = (n: number) => `${n} ${n === 1 ? "product" : "products"}`;
 
-function shopMenuItems(categories: Category[], products: Product[]) {
-  const categoryItems: ShopItem[] = categories.map((c) => ({
-    name: c.name,
-    href: categoryHref(c.slug),
-    images: c.image ? [c.image] : [],
-    count: products.filter((p) => p.category === c.slug).length,
-  }));
-  const shopMenu: ShopItem[] = [
-    {
-      name: "All Products",
-      href: "/shop",
-      images: categories
-        .map((c) => c.image)
-        .filter(Boolean)
-        .slice(0, 4),
-      count: products.length,
-    },
-    ...categoryItems,
-  ];
-  return { categoryItems, shopMenu };
+function menuItems(categories: Category[], products: Product[]): Record<NonNullable<NavLink["menu"]>, MenuItem[]> {
+  return {
+    products: [
+      {
+        name: "All Products",
+        note: countLabel(products.length),
+        href: "/shop",
+        images: categories
+          .map((c) => c.image)
+          .filter(Boolean)
+          .slice(0, 4),
+      },
+      ...products.map((p) => ({
+        name: p.name,
+        note: [p.code, formatINR(p.price)].filter(Boolean).join(" · "),
+        href: `/shop/${p.slug}`,
+        images: p.images.slice(0, 1),
+      })),
+    ],
+    collections: categories.map((c) => ({
+      name: c.name,
+      note: countLabel(products.filter((p) => p.category === c.slug).length),
+      href: categoryHref(c.slug),
+      images: c.image ? [c.image] : [],
+    })),
+  };
 }
 
 /** Small product photo; "All Products" gets a 2×2 collage. */
@@ -59,7 +64,7 @@ function MenuThumb({ images, className }: { images: string[]; className: string 
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 overflow-hidden rounded-lg border border-line bg-[#f3eee6] ${className} ${
+      className={`grid shrink-0 overflow-hidden rounded-lg border border-line bg-surface-2 ${className} ${
         images.length > 1 ? "grid-cols-2 gap-px" : ""
       }`}
     >
@@ -87,14 +92,14 @@ function NavbarWithPath() {
 
 function NavbarView({ pathname }: { pathname: string }) {
   const { categories, products } = useStore();
-  const { categoryItems, shopMenu } = shopMenuItems(categories, products);
+  const menus = menuItems(categories, products);
   const { count } = useCart();
   const wishlist = useWishlist();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [shopOpen, setShopOpen] = useState(false);
-  const shopRef = useRef<HTMLLIElement>(null);
-  const shopBtnRef = useRef<HTMLButtonElement>(null);
+  /** Which dropdown is open. */
+  const [menu, setMenu] = useState<NavLink["menu"] | null>(null);
+  const navRef = useRef<HTMLElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // A link is active on its own page (hash links like /about#process are not).
@@ -109,17 +114,17 @@ function NavbarView({ pathname }: { pathname: string }) {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // Esc closes either menu; a click outside closes the Shop dropdown.
+  // Esc closes either menu; a click outside closes the dropdown.
   useEffect(() => {
-    if (!shopOpen && !open) return;
+    if (!menu && !open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (shopOpen) shopBtnRef.current?.focus();
-      setShopOpen(false);
+      if (menu) document.getElementById(`${menu}-button`)?.focus();
+      setMenu(null);
       setOpen(false);
     };
     const onDown = (e: PointerEvent) => {
-      if (shopOpen && !shopRef.current?.contains(e.target as Node)) setShopOpen(false);
+      if (menu && !navRef.current?.contains(e.target as Node)) setMenu(null);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -127,76 +132,60 @@ function NavbarView({ pathname }: { pathname: string }) {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [shopOpen, open]);
+  }, [menu, open]);
 
   // Hover opens the dropdown only for a real mouse (touch uses tap), with a
   // short delay on leave so moving onto the panel doesn't close it.
-  const onEnter = (e: React.PointerEvent) => {
+  const onEnter = (e: React.PointerEvent, id: NonNullable<NavLink["menu"]>) => {
     if (e.pointerType !== "mouse") return;
     clearTimeout(closeTimer.current);
-    setShopOpen(true);
+    setMenu(id);
   };
   const onLeave = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
-    closeTimer.current = setTimeout(() => setShopOpen(false), 150);
+    closeTimer.current = setTimeout(() => setMenu(null), 150);
   };
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-cream/95 backdrop-blur">
-      <div className="container-site flex h-[clamp(72px,6vw,108px)] items-center justify-between gap-2">
+      <div className="container-site flex h-(--nav-h) items-center justify-between gap-2">
         <Logo />
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-[clamp(1rem,2vw,2.5rem)] text-[clamp(1rem,0.88rem+0.4vw,1.3rem)] font-medium">
+        <nav ref={navRef} aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-3 whitespace-nowrap text-[0.95rem] xl:gap-[clamp(1.25rem,1.9vw,2.5rem)] xl:text-[clamp(1rem,0.88rem+0.25vw,1.2rem)] font-bold">
             {navLinks.map((link) =>
-              link.hasMenu ? (
-                <li
-                  key={link.label}
-                  ref={shopRef}
-                  className="relative"
-                  onPointerEnter={onEnter}
-                  onPointerLeave={onLeave}
-                >
+              link.menu ? (
+                <li key={link.label} className="relative" onPointerEnter={(e) => onEnter(e, link.menu!)} onPointerLeave={onLeave}>
                   <button
-                    ref={shopBtnRef}
+                    id={`${link.menu}-button`}
                     type="button"
-                    className={`relative flex items-center gap-1 py-2 hover:text-leather ${activeLine} ${shopOpen ? "text-leather" : ""}`}
+                    className={`relative py-2 hover:text-gold ${activeLine} ${menu === link.menu ? "text-gold" : ""}`}
                     aria-current={isActive(link.href) ? "page" : undefined}
-                    aria-expanded={shopOpen}
-                    aria-controls="shop-menu"
-                    onClick={() => setShopOpen((v) => !v)}
+                    aria-expanded={menu === link.menu}
+                    aria-controls={`${link.menu}-menu`}
+                    onClick={() => setMenu((m) => (m === link.menu ? null : link.menu!))}
                   >
                     {link.label}
-                    <ChevronDownIcon
-                      className={`size-4 transition-transform ${shopOpen ? "rotate-180" : ""}`}
-                    />
                   </button>
 
-                  {shopOpen && (
+                  {menu === link.menu && (
                     // pt-3 bridges the gap so the pointer can travel to the panel
-                    <div className="absolute left-1/2 top-full z-10 -translate-x-1/2 pt-3">
+                    <div className="absolute top-full left-1/2 z-10 -translate-x-1/2 pt-3">
                       <ul
-                        id="shop-menu"
-                        className="grid max-h-[calc(100dvh-clamp(72px,6vw,108px)-1.5rem)] w-[clamp(28rem,32vw,38rem)] grid-cols-2 gap-x-1 overflow-y-auto overscroll-contain rounded-xl border border-line bg-white p-2 text-ink shadow-xl"
+                        id={`${link.menu}-menu`}
+                        className="grid max-h-[calc(100dvh-var(--nav-h)-1.5rem)] w-[clamp(30rem,36vw,42rem)] max-w-[calc(100vw-2rem)] grid-cols-2 gap-1 overflow-x-hidden overflow-y-auto overscroll-contain whitespace-normal rounded-xl border border-line bg-surface p-2 shadow-2xl shadow-black/60"
                       >
-                        {shopMenu.map((item, i) => (
-                          <li key={item.name} className={i === 0 ? "col-span-2 mb-1 border-b border-line pb-1" : ""}>
+                        {menus[link.menu].map((item) => (
+                          <li key={item.href} className={`min-w-0 ${item.href === "/shop" ? "col-span-2 mb-1 border-b border-line pb-1" : ""}`}>
                             <Link
                               href={item.href}
-                              onClick={() => setShopOpen(false)}
-                              className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-cream focus-visible:bg-cream"
+                              onClick={() => setMenu(null)}
+                              className="flex min-w-0 items-center gap-3 rounded-lg p-2 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2"
                             >
-                              <MenuThumb
-                                images={item.images}
-                                className="size-[clamp(2.75rem,2.4rem+0.6vw,3.5rem)]"
-                              />
+                              <MenuThumb images={item.images} className="size-[clamp(2.75rem,2.4rem+0.6vw,3.25rem)]" />
                               <span className="flex min-w-0 flex-col leading-tight">
-                                <span className="truncate text-[clamp(0.95rem,0.88rem+0.2vw,1.1rem)] font-medium">
-                                  {item.name}
-                                </span>
-                                <span className="mt-0.5 text-xs font-normal text-muted">
-                                  {countLabel(item.count)}
-                                </span>
+                                <span className="line-clamp-2 text-[clamp(0.95rem,0.9rem+0.15vw,1.05rem)] font-bold">{item.name}</span>
+                                <span className="mt-0.5 truncate text-sm font-normal text-muted tabular-nums">{item.note}</span>
                               </span>
                             </Link>
                           </li>
@@ -210,7 +199,7 @@ function NavbarView({ pathname }: { pathname: string }) {
                   <Link
                     href={link.href}
                     aria-current={isActive(link.href) ? "page" : undefined}
-                    className={`relative block py-2 hover:text-leather ${activeLine}`}
+                    className={`relative block py-2 hover:text-gold ${activeLine}`}
                   >
                     {link.label}
                   </Link>
@@ -228,16 +217,16 @@ function NavbarView({ pathname }: { pathname: string }) {
             className={`${iconBtn} hidden md:inline-flex`}
             aria-label="Search products"
           >
-            <SearchIcon className="size-6 lg:size-7" />
+            <SearchIcon className="size-6" />
           </button>
           <Link
             href="/wishlist"
             className={`${iconBtn} relative hidden md:inline-flex`}
             aria-label={`Wishlist, ${wishlist.count} items`}
           >
-            <HeartIcon className="size-6 lg:size-7" />
+            <HeartIcon className="size-6" />
             {wishlist.count > 0 && (
-              <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-leather px-1 text-[0.7rem] font-semibold leading-5 text-white tabular-nums">
+              <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-leather px-1 text-[0.7rem] font-semibold leading-5 text-on-accent tabular-nums">
                 {wishlist.count}
               </span>
             )}
@@ -247,7 +236,7 @@ function NavbarView({ pathname }: { pathname: string }) {
             className={`${iconBtn} hidden md:inline-flex`}
             aria-label="My account"
           >
-            <UserIcon className="size-6 lg:size-7" />
+            <UserIcon className="size-6" />
           </Link>
           <Link
             href="/cart"
@@ -255,10 +244,12 @@ function NavbarView({ pathname }: { pathname: string }) {
             className={`${iconBtn} relative ${showsTabBar(pathname) ? "hidden md:inline-flex" : "inline-flex"}`}
             aria-label={`Cart, ${count} items`}
           >
-            <CartIcon className="size-6 lg:size-7" />
-            <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-forest px-1 text-[0.7rem] font-semibold leading-5 text-white tabular-nums">
-              {count}
-            </span>
+            <CartIcon className="size-6" />
+            {count > 0 && (
+              <span className="absolute top-0.5 right-0.5 grid min-w-5 place-items-center rounded-full bg-gold px-1 text-[0.7rem] leading-5 font-semibold text-on-accent tabular-nums">
+                {count}
+              </span>
+            )}
           </Link>
           <button
             type="button"
@@ -277,7 +268,7 @@ function NavbarView({ pathname }: { pathname: string }) {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-line bg-cream lg:hidden"
+          className="max-h-[calc(100dvh-var(--nav-h))] overflow-y-auto overscroll-contain border-t border-line bg-cream lg:hidden"
         >
           <div className="container-site pt-3">
             <button
@@ -286,7 +277,7 @@ function NavbarView({ pathname }: { pathname: string }) {
                 setOpen(false);
                 setSearchOpen(true);
               }}
-              className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-line bg-white px-4 text-left text-muted"
+              className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-line bg-surface px-4 text-left text-muted"
             >
               <SearchIcon className="size-5" />
               Search products
@@ -303,34 +294,37 @@ function NavbarView({ pathname }: { pathname: string }) {
                 >
                   {link.label}
                 </Link>
-                {link.hasMenu && (
-                  <ul className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-3">
-                    {categoryItems.map((item, i) => (
-                      <li
-                        key={item.name}
-                        className={
-                          categoryItems.length % 2 === 1 && i === categoryItems.length - 1
-                            ? "max-sm:col-span-2"
-                            : ""
-                        }
-                      >
-                        <Link
-                          href={item.href}
-                          onClick={() => setOpen(false)}
-                          className="flex min-h-14 items-center gap-2.5 rounded-lg border border-line bg-white p-1.5 pr-2 hover:bg-sand"
-                        >
-                          <MenuThumb images={item.images} className="size-11" />
-                          <span className="flex min-w-0 flex-col leading-tight">
-                            <span className="text-sm font-medium">{item.name}</span>
-                            <span className="mt-0.5 text-xs font-normal text-muted">
-                              {countLabel(item.count)}
-                            </span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {link.menu &&
+                  (() => {
+                    // "All Products" is the link just above, so the list starts after it.
+                    const items = menus[link.menu].filter((item) => item.href !== "/shop");
+                    return (
+                      <ul className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-3">
+                        {items.map((item, i) => (
+                          <li
+                            key={item.href}
+                            className={`min-w-0 ${items.length % 2 === 1 && i === items.length - 1 ? "max-sm:col-span-2" : ""}`}
+                          >
+                            <Link
+                              href={item.href}
+                              onClick={() => setOpen(false)}
+                              className="flex min-h-14 min-w-0 items-center gap-2.5 rounded-lg border border-line bg-surface p-1.5 pr-2 hover:bg-sand"
+                            >
+                              <MenuThumb images={item.images} className="size-11" />
+                              <span className="flex min-w-0 flex-col leading-tight">
+                                <span className="line-clamp-2 text-sm font-bold">{item.name}</span>
+                                {link.menu === "products" && item.note && (
+                                  <span className="mt-0.5 truncate text-xs font-normal text-muted tabular-nums">
+                                    {item.note}
+                                  </span>
+                                )}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  })()}
               </li>
             ))}
             <li>
@@ -345,7 +339,7 @@ function NavbarView({ pathname }: { pathname: string }) {
                   Wishlist
                 </span>
                 {wishlist.count > 0 && (
-                  <span className="grid min-w-6 place-items-center rounded-full bg-leather px-1.5 text-xs font-semibold leading-6 text-white tabular-nums">
+                  <span className="grid min-w-6 place-items-center rounded-full bg-leather px-1.5 text-xs font-semibold leading-6 text-on-accent tabular-nums">
                     {wishlist.count}
                   </span>
                 )}

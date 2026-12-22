@@ -230,7 +230,7 @@ export default function ProductForm({
           </Field>
           <div className="sm:col-span-2">
             <p className="mb-1 text-sm font-semibold">Highlights</p>
-            <p className="mb-2 text-xs text-muted">Short points shown with a tick, e.g. “Hand-stitched in Udaipur”.</p>
+            <p className="mb-2 text-xs text-muted">Short points shown with a tick, e.g. “Hand-stitched in Kanpur”.</p>
             <ul className="space-y-2">
               {d.highlights.map((h, i) => (
                 <li key={i} className="flex gap-2">

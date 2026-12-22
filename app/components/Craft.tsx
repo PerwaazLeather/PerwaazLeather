@@ -3,53 +3,43 @@ import Link from "next/link";
 import type { HomeContent } from "@/lib/content";
 import ContentIcon from "./ContentIcon";
 
+/** Craftsmanship band: the photo runs to the left edge of the screen and fades into the background. */
 export default function Craft({ content }: { content: HomeContent["craft"] }) {
   return (
-    <section id="craft" aria-labelledby="craft-title" className="bg-white">
-      <div className="container-site grid items-center gap-6 py-[clamp(1.75rem,3vw,3.5rem)] lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-6 xl:col-span-5">
-          {/* Shown whole at its own shape, never cropped. */}
-          <Image
-            src={content.image.src}
-            alt={content.image.alt}
-            width={1536}
-            height={1024}
-            sizes="(max-width: 1023px) 100vw, 42vw"
-            className="h-auto w-full rounded-xl"
-          />
-        </div>
+    <section id="craft" aria-labelledby="craft-title" className="relative isolate border-y border-line bg-surface">
+      <div className="relative aspect-[3/2] w-full lg:absolute lg:inset-y-0 lg:left-0 lg:-z-10 lg:aspect-auto lg:w-[52%]">
+        <Image src={content.image.src} alt={content.image.alt} fill sizes="(max-width: 1023px) 100vw, 52vw" className="object-cover" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-surface to-transparent lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:w-2/5 lg:bg-gradient-to-l"
+        />
+      </div>
 
-        <div className={content.points.length ? "lg:col-span-6 xl:col-span-4" : "lg:col-span-6 xl:col-span-7"}>
-          {content.eyebrow && (
-            <p className="text-xs font-semibold tracking-[0.25em] text-gold-dark uppercase sm:text-sm">{content.eyebrow}</p>
-          )}
-          <h2 id="craft-title" className="mt-2 font-serif text-h2 font-semibold">
+      <div className="container-site">
+        <div className="py-8 lg:ml-auto lg:w-[46%] lg:py-[clamp(2.5rem,4vw,5rem)]">
+          {content.eyebrow && <p className="eyebrow">{content.eyebrow}</p>}
+          <h2 id="craft-title" className="mt-2 max-w-[20ch] font-serif text-h2 font-medium">
             {content.title}
           </h2>
-          <p className="mt-4 whitespace-pre-line text-base text-ink">{content.text}</p>
+          <p className="mt-3 max-w-[58ch] whitespace-pre-line text-ink/90">{content.text}</p>
           {content.buttonLabel && (
-            <Link
-              href="/about"
-              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-dark"
-            >
+            <Link href="/about" className="btn-outline mt-6">
               {content.buttonLabel}
             </Link>
           )}
-        </div>
 
-        {content.points.length > 0 && (
-          <ul className="grid gap-5 sm:grid-cols-3 lg:col-span-12 xl:col-span-3 xl:grid-cols-1 xl:border-l xl:border-line xl:py-4 xl:pl-8">
-            {content.points.map(({ icon, title, text }, i) => (
-              <li key={i} className="flex items-start gap-3">
-                <ContentIcon name={icon} className="size-9 shrink-0 text-ink" strokeWidth={1.3} />
-                <div>
-                  <p className="text-sm font-semibold leading-snug sm:text-base">{title}</p>
-                  {text && <p className="text-xs leading-snug text-muted sm:text-sm">{text}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+          {content.points.length > 0 && (
+            <ul className="mt-7 grid grid-cols-3 divide-x divide-line">
+              {content.points.map(({ icon, title, text }, i) => (
+                <li key={i} className="px-3 first:pl-0 sm:px-6">
+                  <ContentIcon name={icon} className="size-9 text-gold sm:size-10" strokeWidth={1.3} />
+                  <p className="mt-2 max-w-[16ch] text-sm leading-snug sm:text-base">{title}</p>
+                  {text && <p className="mt-1 text-sm leading-snug text-muted">{text}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -117,7 +117,7 @@ export default function Testimonials({
               <li
                 key={t.name}
                 aria-label={`Review ${i + 1} of ${testimonials.length}`}
-                className="w-full shrink-0 snap-start rounded-xl border border-line bg-white p-4 sm:w-[calc(50%-0.5rem)] sm:p-5 lg:w-[calc((100%-2rem)/3)]"
+                className="w-full shrink-0 snap-start rounded-xl border border-line bg-surface p-4 sm:w-[calc(50%-0.5rem)] sm:p-5 lg:w-[calc((100%-2rem)/3)]"
               >
                 <figure className="flex h-full gap-4">
                   <span

@@ -15,6 +15,10 @@ const required = (label: string, value: string) => {
 };
 
 export const env = {
+  /** False until the Supabase keys are set: the site then shows lib/static-data.ts. */
+  get hasDatabase() {
+    return Boolean(read("NEXT_PUBLIC_SUPABASE_URL") && read("SUPABASE_SECRET_KEY", "SUPABASE_Secret_key"));
+  },
   get supabaseUrl() {
     return required("NEXT_PUBLIC_SUPABASE_URL", read("NEXT_PUBLIC_SUPABASE_URL"));
   },
@@ -83,7 +87,7 @@ export const env = {
   get brevoSender() {
     return {
       email: required("BREVO_SENDER_EMAIL", read("BREVO_SENDER_EMAIL")),
-      name: read("BREVO_SENDER_NAME") || "Art Emporium",
+      name: read("BREVO_SENDER_NAME") || "Perwaaz Leather",
     };
   },
   /** The secret typed in Razorpay Dashboard > Webhooks; signs every webhook call. */

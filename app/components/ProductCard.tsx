@@ -8,8 +8,8 @@ import { cartKey, defaultColor, imagesFor, stockOf } from "@/lib/cart";
 import { discountPercent, formatINR } from "@/lib/data";
 import type { Product } from "@/lib/types";
 import { useCart } from "./CartContext";
-import WishlistHeart from "./WishlistHeart";
 import { CartIcon, CheckIcon } from "./Icons";
+import WishlistHeart from "./WishlistHeart";
 
 type Props = {
   product: Product;
@@ -17,18 +17,16 @@ type Props = {
   sizes?: string;
 };
 
-export default function ProductCard({
-  product,
-  sizes = "(max-width: 1023px) 50vw, 25vw",
-}: Props) {
+/** Product card: photo, name, price, then Add to Cart and Buy Now. */
+export default function ProductCard({ product, sizes = "(max-width: 1023px) 50vw, 25vw" }: Props) {
   const { add, items } = useCart();
   const router = useRouter();
   const [added, setAdded] = useState(false);
-  const off = discountPercent(product.price, product.mrp);
   const href = `/shop/${product.slug}`;
   const color = defaultColor(product);
   const key = cartKey(product.slug, color?.id);
   const image = product.images[0] ?? imagesFor(product, color?.id)[0];
+  const off = discountPercent(product.price, product.mrp);
   const soldOut = stockOf(product) <= 0;
   // With more than one colour the customer picks it on the product page.
   const pickColour = product.colors.length > 1;
@@ -46,83 +44,70 @@ export default function ProductCard({
   };
 
   const btn =
-    "relative z-10 inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border-2 border-forest px-2 text-sm font-semibold transition-colors";
+    "relative z-10 inline-flex min-h-11! min-w-0 items-center justify-center gap-1.5! whitespace-nowrap rounded-md px-2! text-[clamp(0.85rem,0.8rem+0.15vw,0.95rem)] font-bold transition-colors";
 
   return (
-    <article className="@container group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-shadow hover:shadow-md">
-      <div className="relative aspect-square w-full overflow-hidden bg-[#f3eee6]">
+    <article className="@container group relative flex h-full flex-col overflow-hidden rounded-xl border border-[#6d4a2a] bg-surface transition-colors hover:border-gold">
+      <div className="relative aspect-square w-full overflow-hidden bg-surface-2">
         {image && (
           <Image
             src={image}
             alt=""
             fill
             sizes={sizes}
-            className={`object-contain transition-transform duration-300 [@media(hover:hover)]:group-hover:scale-105 ${
+            className={`object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-105 ${
               soldOut ? "opacity-60" : ""
             }`}
           />
         )}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-surface to-transparent" />
+        {product.code && (
+          <span className="absolute bottom-1.5 left-3 rounded-md bg-linear-to-b from-[#efcf94] to-[#cf9d50] px-2.5 py-0.5 text-xs font-bold text-on-accent sm:left-4">
+            {product.code}
+          </span>
+        )}
         {soldOut && (
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-ink/80 py-1 text-center text-xs font-semibold text-white">
+          <span className="pointer-events-none absolute inset-x-0 top-0 bg-ink/85 py-1 text-center text-xs font-semibold text-on-accent">
             Out of stock
           </span>
         )}
-        {/* Badges: discount and "New". Hidden on phones, where the small card gets crowded;
+        {/* Discount badge, hidden on phones where the small card gets crowded;
             the struck-through MRP still shows the discount there. */}
-        <div className="pointer-events-none absolute left-2 top-2 hidden flex-col items-start gap-1 sm:flex">
-          {off > 0 && (
-            <span className="rounded bg-[#dcebd9] px-1.5 py-0.5 text-xs font-semibold text-forest">
-              {off}% OFF
-            </span>
-          )}
-          {product.isNew && (
-            <span className="rounded bg-sand px-1.5 py-0.5 text-xs font-semibold text-leather">New</span>
-          )}
-        </div>
+        {off > 0 && !soldOut && (
+          <span className="pointer-events-none absolute top-2 left-2 hidden rounded bg-sand px-1.5 py-0.5 text-xs font-semibold text-gold sm:block">
+            {off}% OFF
+          </span>
+        )}
       </div>
 
       <WishlistHeart slug={product.slug} name={product.name} />
 
-      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3 lg:px-4">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
+      <div className="flex flex-1 flex-col gap-1 px-2.5 pt-2 pb-3 sm:px-4 sm:pb-4">
+        <h3 className="line-clamp-2 font-serif text-[clamp(0.95rem,0.9rem+0.2vw,1.125rem)] leading-snug font-medium">
           {/* Stretched link: the whole card opens the product page */}
-          <Link href={href} className="after:absolute after:inset-0 group-hover:text-leather">
+          <Link href={href} className="after:absolute after:inset-0 group-hover:text-gold">
             {product.name}
           </Link>
         </h3>
 
-        {product.colors.length > 1 && (
-          <p className="flex items-center gap-1.5" aria-label={`${product.colors.length} colours`}>
-            {product.colors.slice(0, 5).map((c) => (
-              <span
-                key={c.id}
-                title={c.name}
-                className="size-3.5 rounded-full border border-ink/20"
-                style={{ backgroundColor: c.hex }}
-              />
-            ))}
-            <span className="text-xs text-muted">{product.colors.length} colours</span>
-          </p>
-        )}
-
         {/* Price on its own line, then the two buttons in one row. On a narrow (mobile) card
             Add to Cart shrinks to a cart icon so Buy Now has room for its text. */}
-        <div className="mt-auto flex flex-col gap-2">
+        <div className="mt-auto flex flex-col gap-2 pt-2">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 leading-tight">
-            <span className="whitespace-nowrap text-base font-bold tabular-nums">
+            <span className="text-[clamp(1rem,0.95rem+0.2vw,1.2rem)] font-bold whitespace-nowrap tabular-nums">
               {formatINR(product.price)}
             </span>
             {product.mrp > product.price && (
-              <span className="whitespace-nowrap text-xs text-muted line-through tabular-nums">
+              <span className="text-xs whitespace-nowrap text-muted line-through tabular-nums">
                 {formatINR(product.mrp)}
               </span>
             )}
           </div>
 
           {soldOut ? (
-            <span className={`${btn} cursor-not-allowed border-line bg-sand text-muted`}>Out of Stock</span>
+            <span className={`${btn} cursor-not-allowed border border-line bg-sand text-muted`}>Out of Stock</span>
           ) : pickColour ? (
-            <Link href={href} className={`${btn} bg-forest text-white hover:border-forest-dark hover:bg-forest-dark`}>
+            <Link href={href} className={`btn-gold ${btn}`}>
               Choose Colour
             </Link>
           ) : (
@@ -131,9 +116,7 @@ export default function ProductCard({
                 type="button"
                 onClick={handleAdd}
                 aria-label={`Add ${product.name} to cart`}
-                className={`${btn} w-11 @[15rem]:w-auto ${
-                  added ? "bg-forest text-white" : "bg-white text-forest hover:bg-forest hover:text-white"
-                }`}
+                className={`btn-outline ${btn} w-11 @[15rem]:w-auto ${added ? "bg-gold/15" : ""}`}
               >
                 {added ? (
                   <>
@@ -151,7 +134,7 @@ export default function ProductCard({
                 type="button"
                 onClick={handleBuy}
                 aria-label={`Buy ${product.name} now`}
-                className={`${btn} bg-forest text-white hover:border-forest-dark hover:bg-forest-dark`}
+                className={`btn-gold ${btn}`}
               >
                 Buy Now
               </button>

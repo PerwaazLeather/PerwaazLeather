@@ -25,7 +25,7 @@ export function searchProducts(
 
   const scored = products
     .map((p) => {
-      const name = normalise(p.name);
+      const name = normalise(`${p.name} ${p.code ?? ""}`);
       const category = normalise(categories.find((c) => c.slug === p.category)?.name ?? "");
       const body = normalise(`${p.description} ${p.highlights.join(" ")}`);
       let score = 0;
@@ -45,4 +45,4 @@ export function searchProducts(
 }
 
 /** Shown when the search box is empty or nothing matches. */
-export const popularSearches = ["Messenger bag", "Tote", "Sling bag", "Diary", "Duffle"];
+export const popularSearches = ["Watch case", "Backpack", "Handbag", "Wallet"];

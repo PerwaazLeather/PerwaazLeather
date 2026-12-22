@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { isEmail, normalisePhone } from "@/lib/cart";
 import { telHref } from "@/lib/data";
@@ -10,17 +11,29 @@ import { CheckIcon } from "@/app/components/Icons";
 const topics = [
   { value: "product", label: "Product question" },
   { value: "order", label: "Help with an order" },
-  { value: "custom", label: "Custom or bulk order" },
+  { value: "custom", label: "Custom order" },
   { value: "other", label: "Something else" },
 ];
 
 type Fields = { name: string; phone: string; email: string; message: string };
 const EMPTY: Fields = { name: "", phone: "", email: "", message: "" };
 
-export default function ContactForm() {
+/**
+ * The form, with the topic and message filled in for ?request=catalog.
+ * Must be rendered inside <Suspense>.
+ */
+export function ContactFormFromUrl() {
+  const params = useSearchParams();
+  if (params.get("request") === "catalog") {
+    return <ContactForm key="catalog" initialTopic="product" initialMessage="Please send me your product catalogue." />;
+  }
+  return <ContactForm key="blank" />;
+}
+
+export default function ContactForm({ initialTopic = topics[0].value, initialMessage = "" }: { initialTopic?: string; initialMessage?: string }) {
   const { store } = useStore();
-  const [fields, setFields] = useState<Fields>(EMPTY);
-  const [topic, setTopic] = useState(topics[0].value);
+  const [fields, setFields] = useState<Fields>({ ...EMPTY, message: initialMessage });
+  const [topic, setTopic] = useState(initialTopic);
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -59,8 +72,8 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div role="status" className="rounded-xl border border-line bg-white p-6 text-center sm:p-10">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#dcebd9] text-forest">
+      <div role="status" className="rounded-xl border border-line bg-surface p-6 text-center sm:p-10">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-surface-2 text-forest">
           <CheckIcon className="size-7" strokeWidth={2.2} />
         </span>
         <h2 className="mt-4 font-serif text-xl font-semibold">Thank you, {fields.name.trim().split(" ")[0]}!</h2>
@@ -80,7 +93,7 @@ export default function ContactForm() {
   }
 
   const input =
-    "mt-1 block min-h-12 w-full rounded-md border border-line bg-white px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
+    "mt-1 block min-h-12 w-full rounded-md border border-line bg-surface px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
   const err = (k: keyof Fields) =>
     errors[k] && (
       <p id={`ct-${k}-err`} className="mt-1 text-sm text-red-700">
@@ -93,7 +106,7 @@ export default function ContactForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="rounded-xl border border-line bg-white p-5 sm:p-6 lg:p-8">
+    <form onSubmit={onSubmit} noValidate className="rounded-xl border border-line bg-surface p-5 sm:p-6 lg:p-8">
       <h2 className="font-serif text-xl font-semibold">Send us a message</h2>
       <p className="mt-1 text-sm text-muted">Give us a phone number or an email so we can reply.</p>
 
@@ -168,7 +181,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark disabled:opacity-60 sm:w-auto"
+        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark disabled:opacity-60 sm:w-auto"
       >
         {status === "sending" ? "Sending…" : "Send Message"}
       </button>

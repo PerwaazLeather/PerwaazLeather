@@ -12,13 +12,13 @@ import Breadcrumbs from "@/app/components/Breadcrumbs";
 type Me = { id: string; name: string; email: string; phone: string };
 
 const input =
-  "mt-1 block min-h-12 w-full rounded-md border border-line bg-white px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
+  "mt-1 block min-h-12 w-full rounded-md border border-line bg-surface px-3.5 text-base outline-none focus:border-forest focus:ring-2 focus:ring-forest/20 aria-[invalid=true]:border-red-600";
 
 const statusStyle: Record<OrderStatus, string> = {
   Confirmed: "bg-sand text-leather",
   Processing: "bg-[#fdf0d5] text-[#8a5a00]",
   Shipped: "bg-[#dde8f5] text-[#1f4b80]",
-  Delivered: "bg-[#dcebd9] text-forest",
+  Delivered: "bg-surface-2 text-forest",
   Cancelled: "bg-red-50 text-red-800",
 };
 
@@ -169,7 +169,7 @@ function AuthForms({ onDone }: { onDone: () => void }) {
 
   if (verifyEmail) {
     return (
-      <div className="mx-auto mt-6 max-w-md rounded-xl border border-line bg-white p-5 sm:p-6 lg:mt-8">
+      <div className="mx-auto mt-6 max-w-md rounded-xl border border-line bg-surface p-5 sm:p-6 lg:mt-8">
         <h2 className="font-serif text-xl font-semibold">Verify your email</h2>
         <p className="mt-2 text-muted">
           We sent a 6-digit code to <strong className="break-all text-ink">{verifyEmail}</strong>. Enter it below to
@@ -201,7 +201,7 @@ function AuthForms({ onDone }: { onDone: () => void }) {
             </p>
           )}
           {info && (
-            <p role="status" className="rounded-md bg-[#dcebd9] p-3 text-sm text-forest">
+            <p role="status" className="rounded-md bg-surface-2 p-3 text-sm text-forest">
               {info}
             </p>
           )}
@@ -209,7 +209,7 @@ function AuthForms({ onDone }: { onDone: () => void }) {
           <button
             type="submit"
             disabled={busy || code.length !== 6}
-            className="flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark disabled:opacity-60"
           >
             {busy ? "Please wait…" : "Verify and Create Account"}
           </button>
@@ -255,7 +255,7 @@ function AuthForms({ onDone }: { onDone: () => void }) {
   );
 
   return (
-    <div className="mx-auto mt-6 max-w-md rounded-xl border border-line bg-white p-5 sm:p-6 lg:mt-8">
+    <div className="mx-auto mt-6 max-w-md rounded-xl border border-line bg-surface p-5 sm:p-6 lg:mt-8">
       <div role="tablist" className="flex border-b border-line">
         {tab("login", "Log In")}
         {tab("register", "Create Account")}
@@ -312,7 +312,7 @@ function AuthForms({ onDone }: { onDone: () => void }) {
         <button
           type="submit"
           disabled={busy}
-          className="flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark disabled:opacity-60"
+          className="flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark disabled:opacity-60"
         >
           {busy ? "Please wait…" : mode === "login" ? "Log In" : "Create Account"}
         </button>
@@ -401,19 +401,19 @@ function ForgotPassword({ initialEmail, onBack, onDone }: { initialEmail: string
         </p>
       )}
       {info && (
-        <p role="status" className="rounded-md bg-[#dcebd9] p-3 text-sm text-forest">
+        <p role="status" className="rounded-md bg-surface-2 p-3 text-sm text-forest">
           {info}
         </p>
       )}
     </>
   );
   const primary =
-    "flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark disabled:opacity-60";
+    "flex min-h-12 w-full items-center justify-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark disabled:opacity-60";
   const linkBtn =
     "min-h-11 font-semibold text-forest underline underline-offset-2 disabled:text-muted disabled:no-underline";
 
   return (
-    <div className="mx-auto mt-6 max-w-md rounded-xl border border-line bg-white p-5 sm:p-6 lg:mt-8">
+    <div className="mx-auto mt-6 max-w-md rounded-xl border border-line bg-surface p-5 sm:p-6 lg:mt-8">
       <h2 className="font-serif text-xl font-semibold">Reset your password</h2>
       {!sentTo ? (
         <form
@@ -533,7 +533,7 @@ function Orders({ me, onLogout }: { me: Me; onLogout: () => void }) {
 
   return (
     <div className="mt-6 grid items-start gap-6 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:gap-10">
-      <aside className="rounded-xl border border-line bg-white p-5">
+      <aside className="rounded-xl border border-line bg-surface p-5">
         <p className="font-serif text-xl font-semibold">Hello, {me.name.split(" ")[0]}</p>
         <p className="mt-1 break-all text-sm text-muted">{me.email}</p>
         {me.phone && <p className="text-sm text-muted">{me.phone}</p>}
@@ -553,11 +553,11 @@ function Orders({ me, onLogout }: { me: Me; onLogout: () => void }) {
         {orders === null ? (
           <div className="mt-4 h-32 animate-pulse rounded-xl bg-sand" aria-label="Loading orders" />
         ) : orders.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-dashed border-line bg-white p-8 text-center">
+          <div className="mt-4 rounded-xl border border-dashed border-line bg-surface p-8 text-center">
             <p className="mx-auto font-semibold">You haven&apos;t placed an order yet.</p>
             <Link
               href="/shop"
-              className="mt-5 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+              className="mt-5 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
             >
               Shop Now
             </Link>
@@ -565,7 +565,7 @@ function Orders({ me, onLogout }: { me: Me; onLogout: () => void }) {
         ) : (
           <ul className="mt-4 space-y-4">
             {orders.map((o) => (
-              <li key={o.id} className="rounded-xl border border-line bg-white">
+              <li key={o.id} className="rounded-xl border border-line bg-surface">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
                   <p className="text-sm">
                     <strong>{o.orderNumber}</strong>
@@ -578,7 +578,7 @@ function Orders({ me, onLogout }: { me: Me; onLogout: () => void }) {
                 <ul className="divide-y divide-line">
                   {o.items.map((it, i) => (
                     <li key={i} className="flex items-center gap-3 px-4 py-3">
-                      <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f3eee6]">
+                      <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-surface-2">
                         {it.image && <Image src={it.image} alt="" fill sizes="56px" className="object-contain" />}
                       </span>
                       <span className="min-w-0 flex-1 text-sm">
@@ -606,7 +606,7 @@ function Orders({ me, onLogout }: { me: Me; onLogout: () => void }) {
                       href={o.shipment.trackingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center rounded-md border-2 border-forest px-4 font-semibold text-forest hover:bg-forest hover:text-white"
+                      className="inline-flex min-h-11 items-center rounded-md border-2 border-forest px-4 font-semibold text-forest hover:bg-forest hover:text-on-accent"
                     >
                       Track Order
                     </a>

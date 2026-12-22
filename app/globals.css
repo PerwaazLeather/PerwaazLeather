@@ -13,8 +13,13 @@
   --color-muted: #4b5563;
   --color-line: #e3dacb;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  /* Storefront surfaces; re-coloured for the dark theme below */
+  --color-surface: #ffffff;
+  --color-surface-2: #f3eee6;
+  --color-on-accent: #ffffff;
+
+  --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
 
   /* Fluid type scale (RESPONSIVE_GUIDELINES.md §1) */
   --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.875rem);
@@ -31,6 +36,29 @@
 
   --breakpoint-3xl: 120rem; /* 1920px */
   --breakpoint-4xl: 160rem; /* 2560px */
+}
+
+/* Perwaaz storefront: dark leather theme. The admin panel and receipts keep the
+   light colours above. "forest" is the accent colour (gold here). */
+body:has(.storefront) {
+  color-scheme: dark;
+  --color-forest: #dcae62;
+  --color-forest-dark: #efcb8b;
+  --color-cream: #120c08;
+  --color-sand: #24170f;
+  --color-surface: #1b120c;
+  --color-surface-2: #2a1a11;
+  --color-on-accent: #1a0f07;
+  --color-gold: #dcae62;
+  --color-gold-dark: #dcae62;
+  --color-leather: #e3a467;
+  --color-ink: #f6eee3;
+  --color-muted: #cdbfae;
+  --color-line: #4b3423;
+  --color-red-50: #3b1512;
+  --color-red-600: #f87171;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
 }
 
 /* One container for the whole site (WIDESCREEN_MARGINS_GUIDELINES.md):
@@ -51,7 +79,85 @@
 }
 
 @utility section-y {
-  padding-block: clamp(2.5rem, 5vw, 5.5rem);
+  padding-block: clamp(2.5rem, 4.5vw, 4.5rem);
+}
+
+/* Gold button, as in the design. */
+@utility btn-gold {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border-radius: 0.5rem;
+  padding-inline: 1.5em;
+  font-weight: 700;
+  color: #1a0f07;
+  background: linear-gradient(180deg, #efcf94, #cf9d50);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+  transition: filter 150ms;
+  &:hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* Buttons side by side on every screen, all the same width (the widest one's).
+   :is(a, button) outranks single-class utilities like btn-gold and px-6.
+   Full width on phones; from 640px only as wide as they need to be. */
+@utility btn-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  width: 100%;
+  & > :is(a, button) {
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.25;
+    padding-inline: 0.75em;
+    font-size: 0.95rem;
+  }
+  @media (width >= 40rem) {
+    width: fit-content;
+    gap: 1rem;
+    & > :is(a, button) {
+      padding-inline: 1.5em;
+      font-size: 1rem;
+    }
+  }
+}
+
+@utility btn-outline {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border-radius: 0.5rem;
+  border: 1px solid #a9834c;
+  padding-inline: 1.5em;
+  font-weight: 700;
+  color: #f6eee3;
+  transition: background-color 150ms;
+  &:hover {
+    background-color: rgb(220 174 98 / 0.14);
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+/* Real leather look on any colour: set background-color on the same element. */
+@utility leather-grain {
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.4)), url("/images/duzberry/leather-grain.jpg");
+  background-size: cover, 320px;
+  background-blend-mode: soft-light, multiply;
 }
 
 @utility no-scrollbar {
@@ -68,9 +174,22 @@
 }
 
 @layer base {
+  :root {
+    /* Navbar height; sticky panels and anchor scrolling sit below it. */
+    --nav-h: clamp(84px, 7vw, 128px);
+  }
+
   html {
+    /* Everything is sized in rem, so this scales text, buttons and spacing
+       together on big screens (laptops and below stay at 16px). */
+    @media (width >= 120rem) {
+      font-size: 112.5%;
+    }
+    @media (width >= 160rem) {
+      font-size: 125%;
+    }
     scroll-behavior: smooth;
-    scroll-padding-top: clamp(72px, 6vw, 108px);
+    scroll-padding-top: var(--nav-h);
   }
 
   body {

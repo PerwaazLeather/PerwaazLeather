@@ -233,3 +233,81 @@ export const GridIcon = (p: IconProps) => (
     <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
   </Base>
 );
+
+export const VerifiedIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m12 2.8 2.3 1.7 2.9-.2.9 2.8 2.4 1.6-.9 2.8.9 2.8-2.4 1.6-.9 2.8-2.9-.2L12 20.2l-2.3-1.7-2.9.2-.9-2.8-2.4-1.6.9-2.8-.9-2.8 2.4-1.6.9-2.8 2.9.2L12 2.8Z" />
+    <path d="m8.8 11.7 2.2 2.2 4.2-4.4" />
+  </Base>
+);
+
+export const BoxIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 2.8 20 7v10l-8 4.2L4 17V7l8-4.2Z" />
+    <path d="m4 7 8 4.2L20 7M12 11.2v10M8 4.9l8 4.2" />
+  </Base>
+);
+
+export const GlobeIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <ellipse cx="12" cy="12" rx="4" ry="9" />
+    <path d="M3 12h18M4.5 7.5h15M4.5 16.5h15" />
+  </Base>
+);
+
+export const DiamondIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M7 4h10l4 5.5L12 20.5 3 9.5 7 4Z" />
+    <path d="M3 9.5h18M12 20.5 8 9.5 10 4M12 20.5l4-11L14 4" />
+  </Base>
+);
+
+export const LayersIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+    <path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
+  </Base>
+);
+
+export const ScissorsIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="6" cy="6.5" r="2.8" />
+    <circle cx="6" cy="17.5" r="2.8" />
+    <path d="M8.3 8.2 20 18.5M8.3 15.8 20 5.5" />
+  </Base>
+);
+
+export const HandshakeIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M2 7.5 5.5 5l4 1.5L12 5.8l2.5.7 4-1.5L22 7.5" />
+    <path d="m2 14 2.5 1 5 4.5c.8.7 1.7.7 2.4 0l6.1-5L22 14" />
+    <path d="m12 5.8-3.5 4c.9 1.4 2.6 1.3 3.7.2l1.3-1 5 5M12.5 16.5l1.5 1.5M14.8 14.5l1.5 1.5" />
+  </Base>
+);
+
+export const SlidersIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 6h5M12 6h9M3 12h10M17 12h4M3 18h3M10 18h11" />
+    <circle cx="10" cy="6" r="2" />
+    <circle cx="15" cy="12" r="2" />
+    <circle cx="8" cy="18" r="2" />
+  </Base>
+);
+
+export const FactoryIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 20.5V11l5 3v-3l5 3v-3l5 3V5h3v15.5H3Z" />
+    <path d="M7 17h2M12 17h2M17 17h1" />
+  </Base>
+);
+
+export const UsersIcon = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="8" r="3" />
+    <path d="M6.5 19.5a5.5 5.5 0 0 1 11 0" />
+    <circle cx="5" cy="9.5" r="2.2" />
+    <circle cx="19" cy="9.5" r="2.2" />
+    <path d="M1.5 17.5c0-2.3 1.5-4 3.5-4M22.5 17.5c0-2.3-1.5-4-3.5-4" />
+  </Base>
+);

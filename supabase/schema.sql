@@ -1,5 +1,5 @@
 -- ============================================================
--- Art Emporium: database schema
+-- Perwaaz Leather: database schema
 -- Apply with: npm run db:apply   (safe to run again)
 --
 -- Every table has RLS on and NO policies: the browser never talks to the

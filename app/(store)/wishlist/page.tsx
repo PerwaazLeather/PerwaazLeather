@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import WishlistView from "./WishlistView";
 
 export const metadata: Metadata = {
-  title: "Wishlist | Art Emporium",
+  title: "Wishlist | Perwaaz Leather",
   robots: { index: false },
 };
 

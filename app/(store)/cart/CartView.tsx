@@ -32,25 +32,25 @@ export default function CartView() {
       {!ready ? (
         <div className="mt-8 h-40 animate-pulse rounded-xl bg-sand" aria-label="Loading cart" />
       ) : lines.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-dashed border-line bg-white px-6 py-12 text-center">
+        <div className="mt-8 rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center">
           <CartIcon className="mx-auto size-12 text-muted" strokeWidth={1.3} />
           <p className="mx-auto mt-4 font-semibold">Your cart is empty.</p>
           <p className="mx-auto mt-1 text-sm text-muted">Browse our handcrafted leather goods.</p>
           <Link
             href="/shop"
-            className="mt-6 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-white hover:bg-forest-dark"
+            className="mt-6 inline-flex min-h-12 items-center rounded-md bg-forest px-6 font-semibold text-on-accent hover:bg-forest-dark"
           >
             Shop Now
           </Link>
         </div>
       ) : (
         <div className="mt-6 grid items-start gap-6 lg:mt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10">
-          <ul className="divide-y divide-line rounded-xl border border-line bg-white">
+          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {lines.map(({ key, product, color, image, qty, available, lineTotal, lineMrp }) => (
               <li key={key} className="flex gap-3 p-3 sm:gap-5 sm:p-5">
                 <Link
                   href={`/shop/${product.slug}`}
-                  className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-lg bg-[#f3eee6] sm:w-32"
+                  className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2 sm:w-32"
                 >
                   {image && <Image src={image} alt={product.name} fill sizes="128px" className="object-contain" />}
                 </Link>
@@ -127,7 +127,7 @@ export default function CartView() {
             ) : (
               <Link
                 href="/checkout"
-                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-md bg-forest font-semibold text-white hover:bg-forest-dark"
+                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-md bg-forest font-semibold text-on-accent hover:bg-forest-dark"
               >
                 Proceed to Checkout
               </Link>
@@ -156,7 +156,7 @@ export function OrderSummary({
 }) {
   const freeGap = delivery.freeAbove > 0 && totals.delivery > 0 ? delivery.freeAbove - (totals.subtotal - (totals.coupon?.discount ?? 0)) : 0;
   return (
-    <aside aria-label="Order summary" className="rounded-xl border border-line bg-white p-5 lg:sticky lg:top-32">
+    <aside aria-label="Order summary" className="rounded-xl border border-line bg-surface p-5 lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)]">
       <h2 className="font-serif text-xl font-semibold">Order Summary</h2>
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between gap-4">
@@ -185,7 +185,7 @@ export function OrderSummary({
         </div>
       </dl>
       {freeGap > 0 && (
-        <p className="mt-3 rounded-md bg-[#dcebd9] px-3 py-2 text-xs font-semibold text-forest">
+        <p className="mt-3 rounded-md bg-surface-2 px-3 py-2 text-xs font-semibold text-forest">
           Add {formatINR(freeGap)} more for free delivery
         </p>
       )}
