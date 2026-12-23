@@ -55,9 +55,11 @@ export type Product = {
 export type StoreSettings = {
   phone: string;
   email: string;
-  /** WhatsApp number with country code, digits only, e.g. "918290443287". */
+  /** WhatsApp number with country code, digits only, e.g. "919876543210". */
   whatsapp: string;
   address: string;
+  /** GST registration number, or "" to hide it. */
+  gstin: string;
   instagramHandle: string;
   instagram: string;
   facebook: string;

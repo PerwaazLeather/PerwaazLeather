@@ -7,7 +7,7 @@ import { getPageContent } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
   title: "Leather & Material | Parwaaz Leather",
-  description: "Full grain buffalo leather in twelve shades, used for all Parwaaz Leather products.",
+  description: "Full grain buffalo leather in a range of shades, used for all Parwaaz Leather products.",
 };
 
 export default async function LeatherPage() {
@@ -20,7 +20,7 @@ export default async function LeatherPage() {
         <p className="mt-2 text-muted">The buffalo leather we work with, and the shades you can order it in.</p>
       </div>
       <Craft content={home.craft} />
-      <LeatherColors />
+      <LeatherColors content={home.colors} />
       <PartnerBanner />
     </main>
   );

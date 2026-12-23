@@ -14,7 +14,7 @@ import type {
 /* eslint-disable @typescript-eslint/no-explicit-any -- rows come untyped from Supabase */
 
 export const PRODUCT_COLUMNS =
-  "id, slug, name, category_id, images, price, mrp, stock, low_stock_at, colors, description, highlights, is_featured, is_new, is_active, sort_order, categories(slug)";
+  "id, slug, name, category_id, images, price, mrp, stock, low_stock_at, colors, code, size, material, description, highlights, is_featured, is_new, is_active, sort_order, categories(slug)";
 
 export const toCategory = (r: any): Category => ({
   id: r.id,
@@ -45,6 +45,9 @@ export const toProduct = (r: any, stats?: { rating: number; reviews: number }): 
   stock: r.stock ?? 0,
   lowStockAt: r.low_stock_at ?? 3,
   colors: Array.isArray(r.colors) ? r.colors.map(toColor).filter((c: ProductColor) => c.id) : [],
+  code: r.code || undefined,
+  size: r.size || undefined,
+  material: r.material || undefined,
   description: r.description ?? "",
   highlights: r.highlights ?? [],
   featured: !!r.is_featured,

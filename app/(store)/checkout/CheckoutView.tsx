@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { cartLines, cartTotals, isEmail, isPincode, normalisePhone } from "@/lib/cart";
+import { cartLines, cartTotals, isEmail, isPincode, normalisePhone, unavailableKeys } from "@/lib/cart";
 import { formatINR, telHref } from "@/lib/data";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
+import UnavailableNotice from "@/app/components/UnavailableNotice";
 import { useCart } from "@/app/components/CartContext";
 import { CheckIcon } from "@/app/components/Icons";
 import { useStore } from "@/app/components/StoreContext";
@@ -81,13 +83,15 @@ const postJSON = async (url: string, body: unknown) => {
   return { res, data: await res.json().catch(() => ({})) };
 };
 
-export default function CheckoutView() {
+/** `onlinePayment`: false until Razorpay is set up; then only Cash on Delivery is offered. */
+export default function CheckoutView({ onlinePayment }: { onlinePayment: boolean }) {
+  const router = useRouter();
   const { items, ready, clear } = useCart();
   const { getProduct, delivery, store } = useStore();
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "paying" | "error">("idle");
-  const [method, setMethod] = useState<Method>("Online");
+  const [method, setMethod] = useState<Method>(onlinePayment ? "Online" : "COD");
   const [serverError, setServerError] = useState("");
   const [placed, setPlaced] = useState<Placed | null>(null);
   // null while checking; only logged-in customers can order.
@@ -211,7 +215,8 @@ export default function CheckoutView() {
 
     try {
       const { res, data } = await postJSON("/api/orders", {
-        items,
+        // Only what is shown on this page; products no longer sold are left out.
+        items: Object.fromEntries(lines.map((l) => [l.key, l.qty])),
         customer: fields,
         coupon: coupon?.code ?? null,
         paymentMethod: method,
@@ -219,6 +224,8 @@ export default function CheckoutView() {
       if (!res.ok) {
         // Logged out in another tab, or the account was blocked.
         if (res.status === 401) setLoggedIn(false);
+        // Stock or products changed since this page loaded: get the latest.
+        if (res.status === 409) router.refresh();
         return fail(data.error);
       }
       if (!data.online) return done(data.orderNumber, data.total, false);
@@ -357,6 +364,8 @@ export default function CheckoutView() {
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
       <h1 className="mt-3 font-serif text-h2 font-semibold">Checkout</h1>
 
+      {ready && <UnavailableNotice keys={unavailableKeys(items, lines)} />}
+
       {!ready ? (
         <div className="mt-8 h-40 animate-pulse rounded-xl bg-sand" aria-label="Loading" />
       ) : lines.length === 0 ? (
@@ -428,7 +437,7 @@ export default function CheckoutView() {
                   { value: "Online", title: "Pay Online", note: "UPI, cards, net banking or wallets, secured by Razorpay." },
                   { value: "COD", title: "Cash on Delivery", note: "Pay in cash when your order arrives." },
                 ] as const
-              ).map((m) => (
+              ).filter((m) => onlinePayment || m.value === "COD").map((m) => (
                 <label
                   key={m.value}
                   className={`mt-3 flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 px-4 py-3 ${

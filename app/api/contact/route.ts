@@ -1,4 +1,5 @@
 import { isEmail, normalisePhone } from "@/lib/cart";
+import { clientIp, overLimit } from "@/lib/server/rateLimit";
 import { db } from "@/lib/server/supabase";
 
 // Contact form: saved as an inquiry for the admin panel (Inquiries).
@@ -27,6 +28,10 @@ export async function POST(request: Request) {
   const valid =
     msg.name && phone !== null && (!email || isEmail(email)) && (msg.phone || email) && msg.message.length >= 10;
   if (!valid) return Response.json({ error: "Please check your details and try again." }, { status: 400 });
+
+  if (await overLimit("contact", await clientIp(), 10, 10)) {
+    return Response.json({ error: "Too many messages. Please wait a few minutes and try again." }, { status: 429 });
+  }
 
   const { error } = await db().from("inquiries").insert(msg);
   if (error) {

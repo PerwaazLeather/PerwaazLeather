@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { stockOf } from "@/lib/cart";
 import { formatINR } from "@/lib/data";
 import { adminOverview } from "@/lib/server/admin";
-import { Badge, Card, formatDate, orderStatusTone, PageHeader, Skeleton } from "../_ui/ui";
+import { Badge, Card, cell, DataTable, formatDate, orderStatusTone, PageHeader, row, Skeleton } from "../_ui/ui";
 
 export default function OverviewPage() {
   return (
@@ -67,7 +67,7 @@ async function Overview() {
       </ul>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Card>
+        <Card className="min-w-0">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <h2 className="font-semibold">Recent orders</h2>
             <Link href="/admin/orders" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">
@@ -77,26 +77,35 @@ async function Overview() {
           {s.recent.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted">No orders yet. They will show up here.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <DataTable
+              bare
+              label="Recent orders"
+              minWidth="min-w-[36rem]"
+              columns={[{ label: "Order" }, { label: "Customer" }, { label: "Status" }, { label: "Total", align: "right" }]}
+            >
               {s.recent.map((o) => (
-                <li key={o.id}>
-                  <Link href={`/admin/orders/${o.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-cream">
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{o.orderNumber}</span>
-                      <span className="block truncate text-sm text-muted">
-                        {o.customerName} · {o.city} · {formatDate(o.createdAt, true)}
-                      </span>
-                    </span>
+                <tr key={o.id} className={`relative ${row}`}>
+                  <td className={`${cell} whitespace-nowrap`}>
+                    <Link href={`/admin/orders/${o.id}`} className="font-semibold after:absolute after:inset-0">
+                      {o.orderNumber}
+                    </Link>
+                    <span className="block text-xs text-muted">{formatDate(o.createdAt, true)}</span>
+                  </td>
+                  <td className={`${cell} min-w-36 wrap-anywhere`}>
+                    {o.customerName}
+                    <span className="block text-xs text-muted">{o.city}</span>
+                  </td>
+                  <td className={cell}>
                     <Badge tone={orderStatusTone[o.status]}>{o.status}</Badge>
-                    <span className="w-24 text-right font-semibold tabular-nums">{formatINR(o.total)}</span>
-                  </Link>
-                </li>
+                  </td>
+                  <td className={`${cell} whitespace-nowrap text-right font-semibold tabular-nums`}>{formatINR(o.total)}</td>
+                </tr>
               ))}
-            </ul>
+            </DataTable>
           )}
         </Card>
 
-        <Card>
+        <Card className="min-w-0">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <h2 className="font-semibold">Low stock</h2>
             <Link href="/admin/products" className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline">
@@ -106,24 +115,27 @@ async function Overview() {
           {s.lowStock.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted">Everything is well stocked.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <DataTable bare label="Low stock" minWidth="" columns={[{ label: "Product" }, { label: "Stock", align: "right" }]}>
               {s.lowStock.slice(0, 10).map((p) => {
                 const n = stockOf(p);
+                const image = p.images[0] ?? p.colors[0]?.images[0];
                 return (
-                  <li key={p.id}>
-                    <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-cream">
-                      <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-[#f3eee6]">
-                        {(p.images[0] ?? p.colors[0]?.images[0]) && (
-                          <Image src={p.images[0] ?? p.colors[0].images[0]} alt="" fill sizes="44px" className="object-contain" />
-                        )}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
+                  <tr key={p.id} className={`relative ${row}`}>
+                    <td className={cell}>
+                      <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 font-medium after:absolute after:inset-0">
+                        <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-[#f3eee6]">
+                          {image && <Image src={image} alt="" fill sizes="44px" className="object-contain" />}
+                        </span>
+                        {p.name}
+                      </Link>
+                    </td>
+                    <td className={`${cell} text-right`}>
                       <Badge tone={n === 0 ? "red" : "amber"}>{n === 0 ? "Sold out" : `${n} left`}</Badge>
-                    </Link>
-                  </li>
+                    </td>
+                  </tr>
                 );
               })}
-            </ul>
+            </DataTable>
           )}
         </Card>
       </div>

@@ -6,6 +6,7 @@ import { isEmail, normalisePhone } from "@/lib/cart";
 import { TAGS } from "@/lib/server/catalog";
 import { env } from "@/lib/server/env";
 import { sendTestOrderEmail, type NotificationSettings } from "@/lib/server/notifications";
+import { clearLimit, clientIp, overLimit } from "@/lib/server/rateLimit";
 import { endAdminSession, requireAdmin, sameText, startAdminSession } from "@/lib/server/session";
 import { db, must } from "@/lib/server/supabase";
 import type { DeliverySettings, StoreSettings } from "@/lib/types";
@@ -25,9 +26,12 @@ export async function adminLogin(email: string, password: string): Promise<Actio
   } catch (e) {
     return fail(e instanceof Error ? e.message : "Admin login is not set up.");
   }
+  const ip = await clientIp();
+  if (await overLimit("admin-login", ip, 10, 15)) return fail("Too many tries. Please wait 15 minutes and try again.");
   const okEmail = sameText(text(email, 200).toLowerCase(), expectedEmail);
   const okPassword = sameText(typeof password === "string" ? password : "", expectedPassword);
   if (!okEmail || !okPassword) return fail("Wrong email or password.");
+  await clearLimit("admin-login", ip);
   await startAdminSession();
   return { ok: true };
 }
@@ -92,6 +96,17 @@ export async function deleteInquiry(id: string): Promise<ActionResult> {
 
 // ---------- settings ----------
 
+/** Format and check digit of a GST number, so a typo never reaches the receipts. */
+const isGstin = (v: string) => {
+  if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v)) return false;
+  const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const sum = [...v.slice(0, 14)].reduce((s, ch, i) => {
+    const p = chars.indexOf(ch) * (i % 2 ? 2 : 1);
+    return s + Math.floor(p / 36) + (p % 36);
+  }, 0);
+  return chars[(36 - (sum % 36)) % 36] === v[14];
+};
+
 const url = (v: unknown) => {
   const s = text(v, 300);
   return !s || /^https:\/\//.test(s) ? s : null;
@@ -104,8 +119,10 @@ export async function saveStoreSettings(input: StoreSettings): Promise<ActionRes
     const whatsapp = text(input.whatsapp, 20).replace(/\D/g, "");
     const email = text(input.email, 120);
     if (!phone) return fail("Enter a valid 10-digit phone number.");
-    if (!/^\d{11,15}$/.test(whatsapp)) return fail("Enter the WhatsApp number with country code, e.g. 918290443287.");
+    if (!/^\d{11,15}$/.test(whatsapp)) return fail("Enter the WhatsApp number with country code, e.g. 919876543210.");
     if (!isEmail(email)) return fail("Enter a valid email address.");
+    const gstin = text(input.gstin, 20).replace(/\s/g, "").toUpperCase();
+    if (gstin && !isGstin(gstin)) return fail("This GSTIN is not valid. Check it against your GST certificate.");
     const links = {
       instagram: url(input.instagram),
       facebook: url(input.facebook),
@@ -118,6 +135,7 @@ export async function saveStoreSettings(input: StoreSettings): Promise<ActionRes
       whatsapp,
       email,
       address: text(input.address, 300),
+      gstin,
       instagramHandle: text(input.instagramHandle, 60).replace(/^@/, ""),
       instagram: links.instagram ?? "",
       facebook: links.facebook ?? "",

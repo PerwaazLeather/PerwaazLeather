@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { ICON_NAMES, type IconItem, type IconName, type Photo } from "@/lib/content";
+import { ICON_NAMES, type IconItem, type IconName, type LeatherColor, type Photo } from "@/lib/content";
 import ContentIcon, { CONTENT_ICONS } from "@/app/components/ContentIcon";
 import ImageUploader, { SingleImage } from "../../_ui/ImageUploader";
 import { btn, Field, inputCls, selectCls } from "../../_ui/ui";
@@ -146,6 +146,44 @@ export function IconItemsEditor({
       {items.length < max && (
         <button type="button" onClick={() => onChange([...items, { icon: "hide", title: "", text: "" }])} className={btn.secondary}>
           {addLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Leather shades: a name and a swatch each. */
+export function ColorsEditor({ id, items, onChange, max }: { id: string; items: LeatherColor[]; onChange: (v: LeatherColor[]) => void; max: number }) {
+  const set = (i: number, patch: Partial<LeatherColor>) => onChange(items.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+  return (
+    <div className="space-y-3">
+      {items.map((c, i) => (
+        <div key={i} className="rounded-lg border border-line p-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+            <TextInput id={`${id}-${i}-name`} label="Colour name" value={c.name} onChange={(name) => set(i, { name })} />
+            <Field label="Swatch" htmlFor={`${id}-${i}-hex`}>
+              <input
+                id={`${id}-${i}-hex`}
+                type="color"
+                value={c.hex}
+                onChange={(e) => set(i, { hex: e.target.value })}
+                className="block h-11 w-16 cursor-pointer rounded-md border border-line bg-white p-1"
+              />
+            </Field>
+          </div>
+          <div className="mt-2 flex justify-end">
+            <RowTools
+              index={i}
+              count={items.length}
+              onMove={(to) => onChange(move(items, i, to))}
+              onRemove={() => onChange(items.filter((_, j) => j !== i))}
+            />
+          </div>
+        </div>
+      ))}
+      {items.length < max && (
+        <button type="button" onClick={() => onChange([...items, { name: "", hex: "#8b4a2b" }])} className={btn.secondary}>
+          Add colour
         </button>
       )}
     </div>

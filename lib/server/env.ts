@@ -80,6 +80,10 @@ export const env = {
   get shiprocketWebhookSecret() {
     return required("SHIPROCKET_WEBHOOK_SECRET", read("SHIPROCKET_WEBHOOK_SECRET"));
   },
+  /** Emails (sign-up codes, password resets, order alerts) are sent only when Brevo is set up. */
+  get brevoEnabled() {
+    return Boolean(read("BREVO_API_KEY") && read("BREVO_SENDER_EMAIL"));
+  },
   get brevoApiKey() {
     return required("BREVO_API_KEY", read("BREVO_API_KEY"));
   },

@@ -9,15 +9,19 @@ export const inputCls =
 
 export const selectCls = `${inputCls} pr-8`;
 
-const btnBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-4 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50";
-
-export const btn = {
-  primary: `${btnBase} bg-forest text-white hover:bg-forest-dark`,
-  secondary: `${btnBase} border border-line bg-white text-ink hover:border-forest hover:text-forest`,
-  danger: `${btnBase} border border-red-200 bg-white text-red-700 hover:bg-red-50`,
-  ghost: `${btnBase} text-ink hover:bg-sand`,
+const buttons = (size: string) => {
+  const btnBase = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 ${size}`;
+  return {
+    primary: `${btnBase} bg-forest text-white hover:bg-forest-dark`,
+    secondary: `${btnBase} border border-line bg-white text-ink hover:border-forest hover:text-forest`,
+    danger: `${btnBase} border border-red-200 bg-white text-red-700 hover:bg-red-50`,
+    ghost: `${btnBase} text-ink hover:bg-sand`,
+  };
 };
+
+export const btn = buttons("min-h-11 px-4");
+/** Buttons inside a table row: full tap size on phones, slimmer from laptop up. */
+export const btnSm = buttons("min-h-11 px-3 lg:min-h-9");
 
 export function PageHeader({
   title,
@@ -92,12 +96,15 @@ export function Toggle({
   label,
   description,
   disabled,
+  hideLabel,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
   description?: string;
   disabled?: boolean;
+  /** For table cells, where the column heading says it: only screen readers get the label. */
+  hideLabel?: boolean;
 }) {
   return (
     <label className={`flex min-h-11 cursor-pointer items-center gap-3 ${disabled ? "opacity-50" : ""}`}>
@@ -113,7 +120,7 @@ export function Toggle({
         aria-hidden="true"
         className="relative h-6 w-11 shrink-0 rounded-full bg-[#d6cfc2] transition-colors peer-checked:bg-forest peer-focus-visible:ring-2 peer-focus-visible:ring-forest peer-focus-visible:ring-offset-2 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
       />
-      <span className="min-w-0">
+      <span className={hideLabel ? "sr-only" : "min-w-0"}>
         <span className="block text-sm font-semibold">{label}</span>
         {description && <span className="block text-xs text-muted">{description}</span>}
       </span>
@@ -147,6 +154,59 @@ export const orderStatusTone: Record<string, BadgeTone> = {
   Delivered: "green",
   Cancelled: "red",
 };
+
+// ---------- tables ----------
+
+/** Classes for the rows and cells of a DataTable. */
+export const row = "bg-white hover:bg-cream";
+export const cell = "px-3 py-2.5 first:pl-4 last:pr-4";
+/** The last column with the buttons. From laptop up it stays in view while the table scrolls sideways. */
+export const actionsCell = `${cell} bg-inherit lg:sticky lg:right-0 lg:z-10 lg:before:absolute lg:before:inset-y-0 lg:before:left-0 lg:before:w-px lg:before:bg-line`;
+
+/**
+ * The one table used for every list in the admin. On small screens it scrolls
+ * sideways inside its own box, so the page itself never does.
+ */
+export function DataTable({
+  label,
+  columns,
+  minWidth = "min-w-[60rem]",
+  bare,
+  children,
+}: {
+  label: string;
+  columns: { label: string; align?: "right"; actions?: boolean }[];
+  minWidth?: string;
+  /** Without its own border, for use inside a Card. */
+  bare?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className={`relative overflow-x-auto bg-white focus-visible:outline-2 focus-visible:outline-forest ${bare ? "rounded-b-xl" : "rounded-xl border border-line"}`}
+    >
+      <table className={`w-full text-left text-sm leading-snug ${minWidth}`}>
+        <thead className="border-b border-line bg-cream text-xs uppercase tracking-wide text-muted">
+          <tr className="bg-cream">
+            {columns.map((c) => (
+              <th
+                key={c.label}
+                scope="col"
+                className={`whitespace-nowrap font-semibold ${c.actions ? actionsCell : cell} ${c.align === "right" ? "text-right" : ""}`}
+              >
+                {c.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">{children}</tbody>
+      </table>
+    </div>
+  );
+}
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (

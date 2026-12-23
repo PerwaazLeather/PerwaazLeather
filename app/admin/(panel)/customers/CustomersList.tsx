@@ -6,7 +6,7 @@ import { formatINR, whatsappLink } from "@/lib/data";
 import type { AdminCustomer } from "@/lib/server/admin";
 import { resetCustomerPassword, setCustomerBlocked } from "../../_actions/sales";
 import { useRunAction } from "../../_ui/Toast";
-import { Badge, btn, EmptyState, formatDate, inputCls } from "../../_ui/ui";
+import { actionsCell, Badge, btn, btnSm, cell, DataTable, EmptyState, formatDate, inputCls, row } from "../../_ui/ui";
 
 export default function CustomersList({ customers }: { customers: AdminCustomer[] }) {
   const run = useRunAction();
@@ -66,53 +66,57 @@ export default function CustomersList({ customers }: { customers: AdminCustomer[
           Customers create an account from My Account on the shop. An account is needed to place an order or write a review.
         </EmptyState>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+        <DataTable
+          label="Customers"
+          minWidth="min-w-[58rem]"
+          columns={[
+            { label: "Name" },
+            { label: "Contact" },
+            { label: "Orders", align: "right" },
+            { label: "Spent", align: "right" },
+            { label: "Status" },
+            { label: "Actions", actions: true },
+          ]}
+        >
           {list.map((c) => (
-            <li key={c.id} className="flex flex-col rounded-xl border border-line bg-white p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-semibold">{c.name}</p>
-                  <p className="break-all text-sm text-muted">{c.email}</p>
-                  {c.phone && <p className="text-sm text-muted">{c.phone}</p>}
+            <tr key={c.id} className={row}>
+              <td className={`${cell} min-w-36 wrap-anywhere`}>
+                <span className="font-semibold">{c.name}</span>
+                <span className="block whitespace-nowrap text-xs text-muted">Joined {formatDate(c.createdAt)}</span>
+              </td>
+              <td className={`${cell} min-w-44`}>
+                <span className="block break-all">{c.email}</span>
+                {c.phone && <span className="block whitespace-nowrap tabular-nums text-muted">{c.phone}</span>}
+              </td>
+              <td className={`${cell} text-right tabular-nums`}>{c.orders}</td>
+              <td className={`${cell} whitespace-nowrap text-right font-semibold tabular-nums`}>{formatINR(c.spent)}</td>
+              <td className={cell}>
+                <Badge tone={c.isBlocked ? "red" : "green"}>{c.isBlocked ? "Blocked" : "Active"}</Badge>
+              </td>
+              <td className={actionsCell}>
+                <div className="flex gap-2">
+                  <Link href={`/admin/orders?customer=${c.id}`} className={btnSm.secondary}>
+                    Orders
+                  </Link>
+                  <button type="button" disabled={pending} onClick={() => onReset(c)} className={btnSm.secondary}>
+                    New password
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => {
+                      if (!c.isBlocked && !confirm(`Block ${c.name}? They won't be able to log in.`)) return;
+                      start(async () => void (await run(() => setCustomerBlocked(c.id, !c.isBlocked), c.isBlocked ? "Customer unblocked" : "Customer blocked")));
+                    }}
+                    className={c.isBlocked ? btnSm.secondary : btnSm.danger}
+                  >
+                    {c.isBlocked ? "Unblock" : "Block"}
+                  </button>
                 </div>
-                {c.isBlocked && <Badge tone="red">Blocked</Badge>}
-              </div>
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                <div>
-                  <dt className="text-xs text-muted">Orders</dt>
-                  <dd className="font-semibold tabular-nums">{c.orders}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted">Spent</dt>
-                  <dd className="truncate font-semibold tabular-nums">{formatINR(c.spent)}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted">Joined</dt>
-                  <dd className="font-semibold">{formatDate(c.createdAt)}</dd>
-                </div>
-              </dl>
-              <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                <Link href={`/admin/orders?q=${encodeURIComponent(c.email)}`} className={btn.secondary}>
-                  Orders
-                </Link>
-                <button type="button" disabled={pending} onClick={() => onReset(c)} className={btn.secondary}>
-                  New password
-                </button>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => {
-                    if (!c.isBlocked && !confirm(`Block ${c.name}? They won't be able to log in.`)) return;
-                    start(async () => void (await run(() => setCustomerBlocked(c.id, !c.isBlocked), c.isBlocked ? "Customer unblocked" : "Customer blocked")));
-                  }}
-                  className={c.isBlocked ? btn.secondary : btn.danger}
-                >
-                  {c.isBlocked ? "Unblock" : "Block"}
-                </button>
-              </div>
-            </li>
+              </td>
+            </tr>
           ))}
-        </ul>
+        </DataTable>
       )}
     </>
   );

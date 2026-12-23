@@ -77,6 +77,12 @@ export function cartLines(
   });
 }
 
+/** Cart keys that are not in `lines`: the product or colour was removed or hidden. */
+export const unavailableKeys = (items: Record<string, number>, lines: CartLine[]) => {
+  const shown = new Set(lines.map((l) => l.key));
+  return Object.keys(items).filter((k) => !shown.has(k));
+};
+
 /** Delivery charge for an order worth `amount` (after any coupon discount). */
 export const deliveryFee = (amount: number, d: DeliverySettings) =>
   d.freeAbove > 0 && amount >= d.freeAbove ? 0 : d.flatFee;

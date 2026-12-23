@@ -6,7 +6,7 @@ import { staticCategories, staticHeroSlides, staticProducts } from "../static-da
 import type { Category, HeroSlide, Product, PublicReview, StoreData, Testimonial } from "../types";
 import { env } from "./env";
 import { PRODUCT_COLUMNS, toCategory, toDelivery, toHeroSlide, toProduct, toStore } from "./mappers";
-import { db, must } from "./supabase";
+import { allRows, db, must } from "./supabase";
 
 // Cached reads for the storefront. Each is tagged; admin changes call
 // updateTag(TAG) so the site shows them on the next request.
@@ -26,17 +26,23 @@ export async function getCatalog(): Promise<{ categories: Category[]; products: 
 
   const [cats, prods, reviews] = await Promise.all([
     db().from("categories").select("*").eq("is_active", true).order("sort_order").order("name"),
-    db()
-      .from("products")
-      .select(PRODUCT_COLUMNS)
-      .eq("is_active", true)
-      .order("sort_order")
-      .order("created_at", { ascending: false }),
-    db().from("reviews").select("product_id, rating").eq("status", "approved"),
+    allRows((from, to) =>
+      db()
+        .from("products")
+        .select(PRODUCT_COLUMNS)
+        .eq("is_active", true)
+        .order("sort_order")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
+    allRows((from, to) =>
+      db().from("reviews").select("product_id, rating").eq("status", "approved").order("id").range(from, to),
+    ),
   ]);
 
   const stats = new Map<string, { sum: number; n: number }>();
-  for (const r of must(reviews) ?? []) {
+  for (const r of reviews) {
     const s = stats.get(r.product_id) ?? { sum: 0, n: 0 };
     s.sum += r.rating;
     s.n += 1;
@@ -45,7 +51,7 @@ export async function getCatalog(): Promise<{ categories: Category[]; products: 
 
   const categories = (must(cats) ?? []).map(toCategory);
   const activeIds = new Set(categories.map((c) => c.id));
-  const products = (must(prods) ?? [])
+  const products = prods
     // A product in a hidden category is hidden too.
     .filter((p) => !p.category_id || activeIds.has(p.category_id))
     .map((p) => {

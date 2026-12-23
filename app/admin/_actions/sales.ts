@@ -152,12 +152,20 @@ export async function setCustomerBlocked(id: string, blocked: boolean): Promise<
   });
 }
 
-/** Sets a new random password and returns it, so it can be sent to the customer. */
+/**
+ * Sets a new random password and returns it, so it can be sent to the customer.
+ * Every device logged in with the old password is signed out.
+ */
 export async function resetCustomerPassword(id: string): Promise<ActionResult<{ password: string }>> {
   return attempt<{ password: string }>(async () => {
     await requireAdmin();
     const password = randomBytes(6).toString("base64url");
-    must(await db().from("customers").update({ password_hash: await hashPassword(password) }).eq("id", id));
+    must(
+      await db()
+        .from("customers")
+        .update({ password_hash: await hashPassword(password), password_changed_at: new Date().toISOString() })
+        .eq("id", id),
+    );
     return { ok: true, data: { password } };
   });
 }

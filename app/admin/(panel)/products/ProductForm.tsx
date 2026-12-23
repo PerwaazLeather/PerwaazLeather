@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { discountPercent, slugify } from "@/lib/data";
 import type { Category, Product, ProductColor, StoreData } from "@/lib/types";
-import { saveProduct, type ProductInput } from "../../_actions/catalog";
+import { saveProduct, type ProductInput, type SavedProduct } from "../../_actions/catalog";
 import ImageUploader from "../../_ui/ImageUploader";
 import LivePreview from "../../_ui/LivePreview";
 import { useRunAction } from "../../_ui/Toast";
@@ -30,11 +30,21 @@ const toDraft = (p: Product | null): Draft => ({
   stock: p ? String(p.stock) : "10",
   lowStockAt: p ? String(p.lowStockAt) : "3",
   colors: (p?.colors ?? []).map((c) => ({ ...c, stock: String(c.stock), key: c.id })),
+  code: p?.code ?? "",
+  size: p?.size ?? "",
+  material: p?.material ?? "",
   description: p?.description ?? "",
   highlights: p?.highlights.length ? p.highlights : [""],
   featured: p?.featured ?? false,
   isNew: p?.isNew ?? !p,
   isActive: p?.isActive ?? true,
+});
+
+const colorId = (c: Draft["colors"][number]) => c.id || slugify(c.name) || c.key;
+
+const stockIn = (d: Draft): ProductInput["stockWas"] => ({
+  main: num(d.stock),
+  colors: Object.fromEntries(d.colors.map((c) => [colorId(c), num(c.stock)])),
 });
 
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
@@ -53,6 +63,8 @@ export default function ProductForm({
   const [pending, start] = useTransition();
   const [d, setD] = useState<Draft>(() => toDraft(product));
   const [saved, setSaved] = useState(() => JSON.stringify(toDraft(product)));
+  // Stock as last loaded or saved, so saving other changes never undoes an order.
+  const [stockWas, setStockWas] = useState(() => (product ? stockIn(toDraft(product)) : undefined));
   const [slugTouched, setSlugTouched] = useState(!!product);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const dirty = JSON.stringify(d) !== saved;
@@ -85,6 +97,9 @@ export default function ProductForm({
       stock: Number(d.stock) || 0,
       lowStockAt: Number(d.lowStockAt) || 0,
       colors: d.colors.map((c) => ({ id: c.id || c.key, name: c.name || "Colour", hex: c.hex, images: c.images, stock: Number(c.stock) || 0 })),
+      code: d.code.trim() || undefined,
+      size: d.size.trim() || undefined,
+      material: d.material.trim() || undefined,
       description: d.description,
       highlights: d.highlights.filter((h) => h.trim()),
       featured: d.featured,
@@ -105,19 +120,31 @@ export default function ProductForm({
         price: num(d.price),
         mrp: d.mrp.trim() === "" ? num(d.price) : num(d.mrp),
         stock: num(d.stock),
+        stockWas,
         lowStockAt: num(d.lowStockAt),
-        colors: d.colors.map(({ key, ...c }) => ({ ...c, id: c.id || slugify(c.name) || key, stock: num(c.stock) })),
+        colors: d.colors.map(({ key, ...c }) => ({ ...c, id: colorId({ ...c, key }), stock: num(c.stock) })),
         highlights: d.highlights.filter((h) => h.trim()),
       };
-      let id = "";
+      const result: { saved?: SavedProduct } = {};
       const ok = await run(async () => {
         const res = await saveProduct(input);
-        if (res.ok && res.data) id = res.data.id;
+        if (res.ok) result.saved = res.data;
         return res;
       }, product ? "Product saved" : "Product added");
       if (!ok) return;
-      setSaved(JSON.stringify(d));
-      if (!product && id) router.replace(`/admin/products/${id}`);
+      const saved = result.saved;
+      // Show the live stock if orders changed it meanwhile.
+      const next: Draft = saved
+        ? {
+            ...d,
+            stock: String(saved.stock),
+            colors: d.colors.map((c) => ({ ...c, stock: String(saved.colors.find((x) => x.id === colorId(c))?.stock ?? c.stock) })),
+          }
+        : d;
+      setD((x) => (x === d ? next : x));
+      setSaved(JSON.stringify(next));
+      setStockWas(stockIn(next));
+      if (!product && saved) router.replace(`/admin/products/${saved.id}`);
     });
 
   const colourRow = (c: Draft["colors"][number], i: number) => {
@@ -218,6 +245,15 @@ export default function ProductForm({
                 </option>
               ))}
             </select>
+          </Field>
+          <Field label="Product code" htmlFor="pf-code" optional hint="e.g. WC1. Shown on the product card.">
+            <input id="pf-code" value={d.code} onChange={(e) => set("code", e.target.value)} className={inputCls} />
+          </Field>
+          <Field label="Size" htmlFor="pf-size" optional hint="e.g. 7 Inch (Custom also)">
+            <input id="pf-size" value={d.size} onChange={(e) => set("size", e.target.value)} className={inputCls} />
+          </Field>
+          <Field label="Material" htmlFor="pf-material" optional hint="e.g. Genuine Buffalo Leather">
+            <input id="pf-material" value={d.material} onChange={(e) => set("material", e.target.value)} className={inputCls} />
           </Field>
           <Field label="Description" htmlFor="pf-desc" className="sm:col-span-2">
             <textarea

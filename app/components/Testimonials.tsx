@@ -126,7 +126,7 @@ export default function Testimonials({
                   >
                     {initials(t.name)}
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 wrap-anywhere">
                     <figcaption className="font-semibold">{t.name}</figcaption>
                     <span className="mt-0.5 flex text-[#e0a526]" role="img" aria-label={`Rated ${t.rating} out of 5`}>
                       {Array.from({ length: t.rating }, (_, j) => (

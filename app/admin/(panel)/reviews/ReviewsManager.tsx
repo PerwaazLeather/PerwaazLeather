@@ -4,8 +4,9 @@ import { useState, useTransition } from "react";
 import { StarIcon } from "@/app/components/Icons";
 import type { AdminReview } from "@/lib/server/admin";
 import { deleteReview, setReviewFeatured, setReviewStatus } from "../../_actions/content";
+import { MessagePopup } from "../../_ui/MessagePopup";
 import { useRunAction } from "../../_ui/Toast";
-import { Badge, btn, EmptyState, formatDate, Toggle } from "../../_ui/ui";
+import { actionsCell, Badge, btn, btnSm, cell, DataTable, EmptyState, formatDate, row, Toggle } from "../../_ui/ui";
 
 const TABS = [
   { key: "pending", label: "To check" },
@@ -44,31 +45,52 @@ export default function ReviewsManager({ reviews }: { reviews: AdminReview[] }) 
       {list.length === 0 ? (
         <EmptyState title={tab === "pending" ? "No reviews waiting. All caught up." : "No reviews here."} />
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <DataTable
+          label="Reviews"
+          minWidth="min-w-[58rem]"
+          columns={[
+            { label: "Review" },
+            { label: "Product" },
+            { label: "Customer" },
+            { label: "Home page" },
+            { label: "Actions", actions: true },
+          ]}
+        >
           {list.map((r) => (
-            <li key={r.id} className="flex flex-col rounded-xl border border-line bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex gap-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <StarIcon key={n} className={`size-4 ${n <= r.rating ? "text-[#e0a526]" : "text-[#e8dcc4]"}`} />
-                  ))}
-                </span>
-                <Badge tone={r.status === "approved" ? "green" : r.status === "rejected" ? "red" : "amber"}>
-                  {r.status === "pending" ? "To check" : r.status === "approved" ? "Approved" : "Rejected"}
-                </Badge>
-              </div>
-              {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
-              <p className="mt-1 whitespace-pre-line text-sm">{r.body}</p>
-              <p className="mt-2 text-xs text-muted">
-                {r.name} · {formatDate(r.createdAt, true)}
-                {r.verified ? (
-                  <> · Verified buyer{r.contact && <>, order {r.contact}</>}</>
-                ) : (
-                  r.contact && <> · Contact: {r.contact}</>
-                )}
-              </p>
-              <p className="text-xs text-muted">
-                On{" "}
+            <tr key={r.id} className={row}>
+              <td className={`${cell} min-w-60`}>
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <span className="flex gap-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <StarIcon key={n} className={`size-4 ${n <= r.rating ? "text-[#e0a526]" : "text-[#e8dcc4]"}`} />
+                    ))}
+                  </span>
+                  <Badge tone={r.status === "approved" ? "green" : r.status === "rejected" ? "red" : "amber"}>
+                    {r.status === "pending" ? "To check" : r.status === "approved" ? "Approved" : "Rejected"}
+                  </Badge>
+                </div>
+                <MessagePopup
+                  heading={r.title}
+                  title={r.title || `Review by ${r.name}`}
+                  meta={[`${r.rating} out of 5 stars`, r.productName, r.name, formatDate(r.createdAt)].filter(Boolean).join(" · ")}
+                  text={r.body}
+                  actions={
+                    <>
+                      {r.status !== "approved" && (
+                        <button type="button" disabled={pending} onClick={() => act(() => setReviewStatus(r.id, "approved"), "Review approved")} className={btn.primary}>
+                          Approve
+                        </button>
+                      )}
+                      {r.status !== "rejected" && (
+                        <button type="button" disabled={pending} onClick={() => act(() => setReviewStatus(r.id, "rejected"), "Review rejected")} className={btn.secondary}>
+                          Reject
+                        </button>
+                      )}
+                    </>
+                  }
+                />
+              </td>
+              <td className={`${cell} min-w-32`}>
                 {r.productSlug ? (
                   <a href={`/shop/${r.productSlug}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-forest underline">
                     {r.productName}
@@ -76,38 +98,55 @@ export default function ReviewsManager({ reviews }: { reviews: AdminReview[] }) 
                 ) : (
                   r.productName
                 )}
-              </p>
-              <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
-                {r.status !== "approved" && (
-                  <button type="button" disabled={pending} onClick={() => act(() => setReviewStatus(r.id, "approved"), "Review approved")} className={btn.primary}>
-                    Approve
-                  </button>
+              </td>
+              <td className={`${cell} min-w-36 wrap-anywhere`}>
+                {r.name}
+                {r.verified && <span className="block text-xs text-muted">Verified buyer</span>}
+                {r.contact && (
+                  <span className="block text-xs text-muted">
+                    {r.verified ? "Order" : "Contact:"} {r.contact}
+                  </span>
                 )}
-                {r.status !== "rejected" && (
-                  <button type="button" disabled={pending} onClick={() => act(() => setReviewStatus(r.id, "rejected"), "Review rejected")} className={btn.secondary}>
-                    Reject
-                  </button>
-                )}
-                {r.status === "approved" && (
+                <span className="block text-xs text-muted">{formatDate(r.createdAt)}</span>
+              </td>
+              <td className={cell}>
+                {r.status === "approved" ? (
                   <Toggle
+                    hideLabel
                     checked={r.isFeatured}
                     disabled={pending}
                     onChange={(v) => act(() => setReviewFeatured(r.id, v), v ? "Shown on the home page" : "Removed from the home page")}
-                    label="On home page"
+                    label={`Show the review by ${r.name} on the home page`}
                   />
+                ) : (
+                  <span className="text-xs text-muted">Approve first</span>
                 )}
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => confirm("Delete this review for good?") && act(() => deleteReview(r.id), "Review deleted")}
-                  className={`${btn.danger} ml-auto`}
-                >
-                  Delete
-                </button>
-              </div>
-            </li>
+              </td>
+              <td className={actionsCell}>
+                <div className="flex gap-2">
+                  {r.status !== "approved" && (
+                    <button type="button" disabled={pending} onClick={() => act(() => setReviewStatus(r.id, "approved"), "Review approved")} className={btnSm.primary}>
+                      Approve
+                    </button>
+                  )}
+                  {r.status !== "rejected" && (
+                    <button type="button" disabled={pending} onClick={() => act(() => setReviewStatus(r.id, "rejected"), "Review rejected")} className={btnSm.secondary}>
+                      Reject
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => confirm("Delete this review for good?") && act(() => deleteReview(r.id), "Review deleted")}
+                    className={btnSm.danger}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
           ))}
-        </ul>
+        </DataTable>
       )}
     </>
   );

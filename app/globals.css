@@ -39,8 +39,10 @@
 }
 
 /* Parwaaz storefront: dark leather theme. The admin panel and receipts keep the
-   light colours above. "forest" is the accent colour (gold here). */
-body:has(.storefront) {
+   light colours above. "forest" is the accent colour (gold here).
+   After a link from the shop to a receipt or the admin, Next.js keeps the shop
+   page in the DOM with display: none; it must not darken the page now showing. */
+body:has(.storefront:not([style*="display: none"])) {
   color-scheme: dark;
   --color-forest: #dcae62;
   --color-forest-dark: #efcb8b;
@@ -59,6 +61,13 @@ body:has(.storefront) {
   --color-red-600: #f87171;
   --color-red-700: #fca5a5;
   --color-red-800: #fecaca;
+}
+
+/* Receipts: light paper with the logo's brown instead of the admin green. */
+.receipt-page,
+.receipt {
+  --color-forest: #3a1a0d;
+  --color-forest-dark: #26100a;
 }
 
 /* One container for the whole site (WIDESCREEN_MARGINS_GUIDELINES.md):

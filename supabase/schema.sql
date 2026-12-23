@@ -53,6 +53,10 @@ create table if not exists public.products (
   updated_at   timestamptz not null default now()
 );
 create index if not exists products_category_idx on public.products(category_id);
+-- Extra details shown on the product page. For databases made before they existed.
+alter table public.products add column if not exists code     text not null default '';
+alter table public.products add column if not exists size     text not null default '';
+alter table public.products add column if not exists material text not null default '';
 
 -- ---------- customers (customer login) ----------
 create table if not exists public.customers (
@@ -265,6 +269,39 @@ alter table public.inquiries   enable row level security;
 alter table public.hero_slides enable row level security;
 alter table public.settings    enable row level security;
 
+-- ---------- rate_limits ----------
+-- Counts login and contact form tries (lib/server/rateLimit.ts). Keys are hashed.
+create table if not exists public.rate_limits (
+  key           text primary key,
+  hits          int  not null default 0,
+  window_start  timestamptz not null default now()
+);
+alter table public.rate_limits enable row level security;
+
+-- Adds one try and returns how many there were in the current window.
+create or replace function public.rate_hit(p_key text, p_seconds int)
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_hits int;
+begin
+  -- Now and then, clear out old rows.
+  if random() < 0.01 then
+    delete from public.rate_limits where window_start < now() - interval '1 day' and key <> p_key;
+  end if;
+  insert into public.rate_limits as r (key, hits, window_start) values (p_key, 1, now())
+  on conflict (key) do update set
+    hits = case when r.window_start < now() - make_interval(secs => p_seconds) then 1 else r.hits + 1 end,
+    window_start = case when r.window_start < now() - make_interval(secs => p_seconds) then now() else r.window_start end
+  returning r.hits into v_hits;
+  return v_hits;
+end $$;
+revoke all on function public.rate_hit(text, int) from public, anon, authenticated;
+grant execute on function public.rate_hit(text, int) to service_role;
+
 -- ---------- API access: only the server's secret key (service_role) ----------
 -- New Supabase projects don't expose new tables to the API automatically.
 grant usage on schema public to service_role;
@@ -408,7 +445,7 @@ begin
   end if;
 
   v_grand := v_subtotal - v_discount + v_fee;
-  v_order_no := 'AE-' || to_char(now() at time zone 'Asia/Kolkata', 'YYMMDD') || '-'
+  v_order_no := 'PL-' || to_char(now() at time zone 'Asia/Kolkata', 'YYMMDD') || '-'
               || upper(substr(md5(gen_random_uuid()::text), 1, 5));
 
   if p_method = 'Online' then

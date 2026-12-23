@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { cartLines, cartTotals, type CartTotals } from "@/lib/cart";
+import { cartLines, cartTotals, unavailableKeys, type CartTotals } from "@/lib/cart";
 import { formatINR } from "@/lib/data";
 import type { DeliverySettings } from "@/lib/types";
 import { useStore } from "@/app/components/StoreContext";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
+import UnavailableNotice from "@/app/components/UnavailableNotice";
 import { MAX_QTY, useCart } from "@/app/components/CartContext";
 import { CartIcon, CloseIcon, MinusIcon, PlusIcon } from "@/app/components/Icons";
 
@@ -28,6 +29,8 @@ export default function CartView() {
           </span>
         )}
       </h1>
+
+      {ready && <UnavailableNotice keys={unavailableKeys(items, lines)} />}
 
       {!ready ? (
         <div className="mt-8 h-40 animate-pulse rounded-xl bg-sand" aria-label="Loading cart" />

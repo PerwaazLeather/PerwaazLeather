@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { formatINR } from "@/lib/data";
 import { PAYMENT_METHOD_LABEL, type Order, type StoreSettings } from "@/lib/types";
-import { HideIcon } from "./Icons";
 
 const receiptDate = (iso: string, withTime = false) =>
   new Date(iso).toLocaleString("en-IN", {
@@ -13,7 +12,7 @@ const receiptDate = (iso: string, withTime = false) =>
   });
 
 const paymentTone: Record<Order["paymentStatus"], string> = {
-  Paid: "bg-[#dcebd9] text-forest",
+  Paid: "bg-[#dcebd9] text-[#1f3d2b]",
   Pending: "bg-[#fdf0d5] text-[#8a5a00]",
   Refunded: "bg-[#dde8f5] text-[#1f4b80]",
 };
@@ -32,7 +31,14 @@ export default function OrderReceipt({ order, store }: { order: Order; store: St
       {/* Brand header */}
       <header className="flex flex-wrap items-center justify-between gap-4 bg-forest px-5 py-5 text-white sm:px-8 sm:py-6">
         <div className="flex min-w-0 items-center gap-3">
-          <HideIcon className="h-12 w-auto shrink-0 text-gold sm:h-14" strokeWidth={1.3} />
+          <Image
+            src="/images/duzberry/parwaaz-logo.png"
+            alt=""
+            width={160}
+            height={160}
+            loading="eager"
+            className="size-16 shrink-0 sm:size-20"
+          />
           <div className="leading-none">
             <p className="font-serif text-2xl font-semibold sm:text-3xl">Parwaaz Leather</p>
             <p className="mt-1.5 text-[0.65rem] font-medium tracking-[0.28em] text-white/80 sm:text-xs">
@@ -86,8 +92,9 @@ export default function OrderReceipt({ order, store }: { order: Order; store: St
             <h2 className="text-xs font-semibold uppercase tracking-wider text-leather">Sold by</h2>
             <p className="mt-2 font-semibold">Parwaaz Leather</p>
             {store.address && <p className="text-sm leading-relaxed sm:ml-auto sm:max-w-[30ch]">{store.address}</p>}
-            {store.phone && <p className="mt-1 text-sm">Phone: {store.phone}</p>}
-            {store.email && <p className="break-all text-sm">{store.email}</p>}
+            {store.phone && <p className="mt-1 text-sm sm:ml-auto">Phone: {store.phone}</p>}
+            {store.email && <p className="break-all text-sm sm:ml-auto">{store.email}</p>}
+            {store.gstin && <p className="mt-1 text-sm font-semibold sm:ml-auto">GSTIN: {store.gstin}</p>}
           </section>
         </div>
 
@@ -155,14 +162,14 @@ export default function OrderReceipt({ order, store }: { order: Order; store: St
 
         {/* Footer */}
         <footer className="mt-10 border-t border-dashed border-line pt-6 text-center">
-          <p className="font-serif text-lg font-semibold text-forest">Thank you for shopping with us</p>
+          <p className="mx-auto font-serif text-lg font-semibold text-forest">Thank you for shopping with us</p>
           <p className="mx-auto mt-1 max-w-[55ch] text-sm text-muted">
             Handcrafted with care in Kanpur. For any help with this order, reach us
             {store.phone ? ` on ${store.phone}` : ""}
             {store.phone && store.email ? " or" : ""}
-            {store.email ? ` at ${store.email}` : ""} and mention order {order.orderNumber}.
+            {store.email ? ` at ${store.email}` : ""} and mention order <span className="whitespace-nowrap">{order.orderNumber}</span>.
           </p>
-          <p className="mt-4 text-xs text-muted">This is a computer generated receipt and needs no signature.</p>
+          <p className="mx-auto mt-4 text-xs text-muted">This is a computer generated receipt and needs no signature.</p>
         </footer>
       </div>
     </article>

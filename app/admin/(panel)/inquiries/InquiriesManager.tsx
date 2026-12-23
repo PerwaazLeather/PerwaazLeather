@@ -4,8 +4,9 @@ import { useState, useTransition } from "react";
 import { telHref, whatsappLink } from "@/lib/data";
 import type { AdminInquiry } from "@/lib/server/admin";
 import { deleteInquiry, setInquiryStatus } from "../../_actions/content";
+import { MessagePopup } from "../../_ui/MessagePopup";
 import { useRunAction } from "../../_ui/Toast";
-import { Badge, btn, EmptyState, formatDate } from "../../_ui/ui";
+import { actionsCell, Badge, btn, btnSm, cell, DataTable, EmptyState, formatDate, row } from "../../_ui/ui";
 
 const TOPICS: Record<string, string> = {
   product: "Product question",
@@ -52,64 +53,87 @@ export default function InquiriesManager({ inquiries }: { inquiries: AdminInquir
           Messages sent from the Contact page land here.
         </EmptyState>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <DataTable
+          label="Inquiries"
+          minWidth="min-w-[58rem]"
+          columns={[
+            { label: "Customer" },
+            { label: "Message" },
+            { label: "Received" },
+            { label: "Status" },
+            { label: "Actions", actions: true },
+          ]}
+        >
           {list.map((m) => (
-            <li key={m.id} className="flex flex-col rounded-xl border border-line bg-white p-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-semibold">{m.name}</p>
-                  <p className="text-xs text-muted">
-                    {TOPICS[m.topic] ?? m.topic} · {formatDate(m.createdAt, true)}
-                  </p>
-                </div>
+            <tr key={m.id} className={row}>
+              <td className={`${cell} min-w-60 wrap-anywhere`}>
+                <span className="block font-semibold">{m.name}</span>
+                {m.phone && <span className="block whitespace-nowrap tabular-nums">{m.phone}</span>}
+                {m.email && <span className="block break-all">{m.email}</span>}
+              </td>
+              <td className={`${cell} min-w-52`}>
+                <MessagePopup
+                  heading={TOPICS[m.topic] ?? m.topic}
+                  title={TOPICS[m.topic] ?? m.topic}
+                  meta={[m.name, m.phone, m.email, formatDate(m.createdAt, true)].filter(Boolean).join(" · ")}
+                  text={m.message}
+                  actions={
+                    m.status === "unresolved" && (
+                      <button type="button" disabled={pending} onClick={() => act(() => setInquiryStatus(m.id, "resolved"), "Marked resolved")} className={btn.primary}>
+                        Mark resolved
+                      </button>
+                    )
+                  }
+                />
+              </td>
+              <td className={`${cell} whitespace-nowrap`}>{formatDate(m.createdAt)}</td>
+              <td className={cell}>
                 <Badge tone={m.status === "resolved" ? "green" : "amber"}>{m.status === "resolved" ? "Resolved" : "New"}</Badge>
-              </div>
-              <p className="mt-3 whitespace-pre-line text-sm">{m.message}</p>
-              <p className="mt-3 text-sm text-muted">
-                {[m.phone, m.email].filter(Boolean).join(" · ")}
-              </p>
-              <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                {m.phone && (
-                  <>
-                    <a href={telHref(m.phone)} className={btn.secondary}>
-                      Call
+              </td>
+              <td className={actionsCell}>
+                <div className="flex w-64 flex-wrap gap-2">
+                  {m.phone && (
+                    <>
+                      <a href={telHref(m.phone)} className={btnSm.secondary}>
+                        Call
+                      </a>
+                      <a
+                        href={whatsappLink(`91${m.phone}`, `Hi ${m.name}, this is Parwaaz Leather replying to your message.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={btnSm.secondary}
+                      >
+                        WhatsApp
+                      </a>
+                    </>
+                  )}
+                  {m.email && (
+                    <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Parwaaz Leather")}`} className={btnSm.secondary}>
+                      Email
                     </a>
-                    <a
-                      href={whatsappLink(`91${m.phone}`, `Hi ${m.name}, this is Parwaaz Leather replying to your message.`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={btn.secondary}
-                    >
-                      WhatsApp
-                    </a>
-                  </>
-                )}
-                {m.email && (
-                  <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Parwaaz Leather")}`} className={btn.secondary}>
-                    Email
-                  </a>
-                )}
-                {m.status === "unresolved" ? (
-                  <button type="button" disabled={pending} onClick={() => act(() => setInquiryStatus(m.id, "resolved"), "Marked resolved")} className={btn.primary}>
-                    Mark resolved
+                  )}
+                  {m.status === "unresolved" ? (
+                    <button type="button" disabled={pending} onClick={() => act(() => setInquiryStatus(m.id, "resolved"), "Marked resolved")} className={btnSm.primary}>
+                      Mark resolved
+                    </button>
+                  ) : (
+                    <button type="button" disabled={pending} onClick={() => act(() => setInquiryStatus(m.id, "unresolved"), "Moved back to New")} className={btnSm.secondary}>
+                      Reopen
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => confirm("Delete this message?") && act(() => deleteInquiry(m.id), "Message deleted")}
+                    className={btnSm.danger}
+                  >
+                    Delete
                   </button>
-                ) : (
-                  <button type="button" disabled={pending} onClick={() => act(() => setInquiryStatus(m.id, "unresolved"), "Moved back to New")} className={btn.secondary}>
-                    Reopen
-                  </button>
-                )}
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => confirm("Delete this message?") && act(() => deleteInquiry(m.id), "Message deleted")}
-                  className={`${btn.danger} ml-auto`}
-                >
-                  Delete
-                </button>
-              </div>
-            </li>
+                </div>
+              </td>
+            </tr>
           ))}
-        </ul>
+        </DataTable>
       )}
     </>
   );

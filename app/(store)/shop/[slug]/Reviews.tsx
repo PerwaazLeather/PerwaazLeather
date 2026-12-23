@@ -202,7 +202,7 @@ export default function Reviews({
               <div>
                 <ul className="divide-y divide-line">
                   {shownReviews.map((r) => (
-                    <li key={r.id} className="py-5 first:pt-0 last:pb-0">
+                    <li key={r.id} className="wrap-anywhere py-5 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <StarRow value={r.rating} className="size-4" />
                         {r.title && <p className="font-semibold">{r.title}</p>}

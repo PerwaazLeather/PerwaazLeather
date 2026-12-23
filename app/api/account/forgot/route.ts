@@ -1,5 +1,6 @@
 import { isEmail } from "@/lib/cart";
 import { sendResetCode } from "@/lib/server/brevo";
+import { env } from "@/lib/server/env";
 import { CODE_MINUTES, MAX_SENDS, RESEND_SECONDS, codeHash, newCode } from "@/lib/server/signup";
 import { db } from "@/lib/server/supabase";
 
@@ -9,6 +10,14 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) ?? {};
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 120) : "";
   if (!isEmail(email)) return Response.json({ error: "Enter a valid email address." }, { status: 400 });
+
+  // The same answer for every email, so it never shows who is a customer.
+  if (!env.brevoEnabled) {
+    return Response.json(
+      { error: "Password reset by email is not available yet. Please contact us and we'll set a new password for you." },
+      { status: 503 },
+    );
+  }
 
   const sent = Response.json({ sent: true, email, minutes: CODE_MINUTES });
 

@@ -41,7 +41,7 @@ export default function HomeView({ content, store, categories, products, slides,
       case "craft":
         return <Craft content={content.craft} />;
       case "colors":
-        return <LeatherColors />;
+        return <LeatherColors content={content.colors} />;
       case "why":
         return <WhyChoose />;
       case "about":

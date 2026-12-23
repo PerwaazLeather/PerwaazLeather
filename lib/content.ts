@@ -7,6 +7,7 @@ export type IconName = (typeof ICON_NAMES)[number];
 
 export type IconItem = { icon: IconName; title: string; text: string };
 export type Photo = { src: string; alt: string };
+export type LeatherColor = { name: string; hex: string };
 
 export const HOME_SECTIONS = ["features", "categories", "featured", "craft", "colors", "why", "about", "testimonials", "contact", "instagram", "newsletter", "partner"] as const;
 export type HomeSection = (typeof HOME_SECTIONS)[number];
@@ -35,6 +36,7 @@ export type HomeContent = {
   categories: { title: string };
   featured: { title: string; buttonLabel: string };
   craft: { eyebrow: string; title: string; text: string; image: Photo; buttonLabel: string; points: IconItem[] };
+  colors: { title: string; text: string; items: LeatherColor[] };
   testimonials: { title: string };
   contact: { eyebrow: string; title: string; text: string; showForm: boolean };
   instagram: { title: string; photos: Photo[] };
@@ -76,6 +78,24 @@ export const DEFAULT_HOME: HomeContent = {
       { icon: "diamond", title: "Durable & Long Lasting", text: "" },
       { icon: "layers", title: "Rich Natural Texture", text: "" },
       { icon: "scissors", title: "Precision Handcrafting", text: "" },
+    ],
+  },
+  colors: {
+    title: "Available Leather Colors",
+    text: "A wide range of rich and premium leather shades to match your brand and product needs.",
+    items: [
+      { name: "Z Black", hex: "#141416" },
+      { name: "Black", hex: "#34312f" },
+      { name: "Tan Crunch", hex: "#b8642c" },
+      { name: "Blue", hex: "#2c4f8c" },
+      { name: "Maroon", hex: "#5f1a2b" },
+      { name: "Brown", hex: "#7d5237" },
+      { name: "Tan", hex: "#c0651a" },
+      { name: "Olive", hex: "#76803f" },
+      { name: "Green", hex: "#1f5a3c" },
+      { name: "Blood Red", hex: "#871a1a" },
+      { name: "Red", hex: "#c01f2e" },
+      { name: "Teel", hex: "#1a6470" },
     ],
   },
   testimonials: { title: "What Our Customers Say" },
@@ -170,6 +190,13 @@ const iconItem = (v: unknown): IconItem | null => {
   };
 };
 
+const leatherColor = (v: unknown): LeatherColor | null => {
+  const o = obj(v);
+  const name = str(o.name, "", 40);
+  const hex = str(o.hex, "", 7).toLowerCase();
+  return name && /^#[0-9a-f]{6}$/.test(hex) ? { name, hex } : null;
+};
+
 const photo = (c: Clean) => (v: unknown): Photo | null => {
   const o = obj(v);
   return c.isImage(o.src) ? { src: o.src, alt: str(o.alt, "", 200) } : null;
@@ -187,6 +214,7 @@ export function cleanHome(input: unknown, c: Clean = { isImage: anyImage }): Hom
   const hidden = Array.isArray(v.hidden) ? [...new Set(v.hidden.filter(isSection))] : d.hidden;
 
   const craft = obj(v.craft);
+  const colors = obj(v.colors);
   const contact = obj(v.contact);
   const insta = obj(v.instagram);
   const news = obj(v.newsletter);
@@ -207,6 +235,11 @@ export function cleanHome(input: unknown, c: Clean = { isImage: anyImage }): Hom
       image: onePhoto(craft.image, d.craft.image, c),
       buttonLabel: str(craft.buttonLabel, d.craft.buttonLabel, 40),
       points: list(craft.points, d.craft.points, 6, iconItem),
+    },
+    colors: {
+      title: str(colors.title, d.colors.title, 80),
+      text: str(colors.text, d.colors.text, 300),
+      items: list(colors.items, d.colors.items, 36, leatherColor),
     },
     testimonials: { title: str(obj(v.testimonials).title, d.testimonials.title, 80) },
     contact: {

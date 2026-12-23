@@ -8,7 +8,7 @@ import { deleteCategory, reorderCategories, saveCategory } from "../../_actions/
 import { SingleImage } from "../../_ui/ImageUploader";
 import LivePreview from "../../_ui/LivePreview";
 import { useRunAction } from "../../_ui/Toast";
-import { Badge, btn, Card, Field, inputCls, Toggle } from "../../_ui/ui";
+import { actionsCell, Badge, btn, btnSm, Card, cell, DataTable, EmptyState, Field, inputCls, row, Toggle } from "../../_ui/ui";
 
 type Row = Category & { productCount: number };
 type Draft = { id?: string; name: string; slug: string; image: string; isActive: boolean };
@@ -24,6 +24,8 @@ export default function CategoriesManager({ categories, store }: { categories: R
   const edit = (c: Row | null) => {
     setDraft(c ? { id: c.id, name: c.name, slug: c.slug, image: c.image, isActive: c.isActive } : blank);
     setSlugTouched(!!c);
+    // The form opens at the top of the page.
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }));
   };
 
   const move = (i: number, dir: -1 | 1) => {
@@ -66,8 +68,8 @@ export default function CategoriesManager({ categories, store }: { categories: R
   };
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="space-y-5">
+    <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className={draft ? "" : "xl:col-span-2"}>
         {draft ? (
           <Card className="p-4 sm:p-5">
             <h2 className="mb-4 font-semibold">{draft.id ? `Edit ${draft.name || "category"}` : "New category"}</h2>
@@ -125,55 +127,70 @@ export default function CategoriesManager({ categories, store }: { categories: R
             Add Category
           </button>
         )}
+      </div>
 
-        <Card>
-          <h2 className="border-b border-line px-4 py-3 font-semibold">
-            Categories <span className="font-normal text-muted">· shown in this order</span>
-          </h2>
-          {categories.length === 0 ? (
-            <p className="p-6 text-center text-sm text-muted">No categories yet.</p>
-          ) : (
-            <ol className="divide-y divide-line">
-              {categories.map((c, i) => (
-                <li key={c.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${draft?.id === c.id ? "bg-cream" : ""}`}>
-                  <span className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f3eee6]">
+      <div className={`min-w-0 xl:col-span-2 ${draft ? "order-2" : "order-1"}`}>
+        {categories.length === 0 ? (
+          <EmptyState title="No categories yet." />
+        ) : (
+          <DataTable
+            label="Categories, in the order shown on the shop"
+            minWidth="min-w-[48rem]"
+            columns={[
+              { label: "Photo" },
+              { label: "Name" },
+              { label: "Products", align: "right" },
+              { label: "Status" },
+              { label: "Order" },
+              { label: "Actions", actions: true },
+            ]}
+          >
+            {categories.map((c, i) => (
+              <tr key={c.id} className={draft?.id === c.id ? "bg-cream" : row}>
+                <td className={cell}>
+                  <span className="relative block size-14 overflow-hidden rounded-lg bg-[#f3eee6]">
                     {c.image && <Image src={c.image} alt="" fill sizes="56px" className="object-contain" />}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{c.name}</span>
-                    <span className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
-                      {c.productCount} {c.productCount === 1 ? "product" : "products"}
-                      {!c.isActive && <Badge tone="grey">Hidden</Badge>}
-                    </span>
-                  </span>
-                  <span className="flex flex-wrap gap-1">
-                    <button type="button" disabled={pending || i === 0} onClick={() => move(i, -1)} className={btn.ghost} aria-label={`Move ${c.name} up`}>
+                </td>
+                <td className={`${cell} min-w-36 font-semibold`}>{c.name}</td>
+                <td className={`${cell} text-right tabular-nums`}>{c.productCount}</td>
+                <td className={cell}>
+                  <Badge tone={c.isActive ? "green" : "grey"}>{c.isActive ? "Showing" : "Hidden"}</Badge>
+                </td>
+                <td className={cell}>
+                  <div className="flex gap-1">
+                    <button type="button" disabled={pending || i === 0} onClick={() => move(i, -1)} className={btnSm.ghost} aria-label={`Move ${c.name} up`}>
                       Up
                     </button>
                     <button
                       type="button"
                       disabled={pending || i === categories.length - 1}
                       onClick={() => move(i, 1)}
-                      className={btn.ghost}
+                      className={btnSm.ghost}
                       aria-label={`Move ${c.name} down`}
                     >
                       Down
                     </button>
-                    <button type="button" onClick={() => edit(c)} className={btn.secondary}>
+                  </div>
+                </td>
+                <td className={actionsCell}>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => edit(c)} className={btnSm.secondary}>
                       Edit
                     </button>
-                    <button type="button" disabled={pending} onClick={() => onDelete(c)} className={btn.danger}>
+                    <button type="button" disabled={pending} onClick={() => onDelete(c)} className={btnSm.danger}>
                       Delete
                     </button>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </DataTable>
+        )}
       </div>
 
-      <div className="xl:sticky xl:top-6">
+      {/* While editing, the preview sits beside the form; otherwise below the table. */}
+      <div className={draft ? "order-1" : "order-2 xl:col-span-2"}>
         <LivePreview message={message} title="Home page: Shop by Category" height="min(70vh, 760px)" />
       </div>
     </div>

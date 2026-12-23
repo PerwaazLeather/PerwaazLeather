@@ -2,6 +2,7 @@ import "server-only";
 import { formatINR } from "../data";
 import { PAYMENT_METHOD_LABEL, type Order } from "../types";
 import { sendEmail } from "./brevo";
+import { env } from "./env";
 import { toOrder } from "./mappers";
 import { db } from "./supabase";
 
@@ -11,7 +12,7 @@ import { db } from "./supabase";
 export type NotificationSettings = { orderEmail: string; orderEmailsOn: boolean };
 
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
-  orderEmail: "info@parwaazleather.com",
+  orderEmail: "export.parwaazleather@gmail.com",
   orderEmailsOn: true,
 };
 
@@ -81,6 +82,7 @@ ${adminUrl ? `<tr><td style="padding-top:22px"><a href="${esc(adminUrl)}" style=
  * break checkout. `origin` (e.g. https://example.com) adds an admin link.
  */
 export async function notifyNewOrder(orderId: string, origin?: string | null) {
+  if (!env.brevoEnabled) return;
   try {
     const settings = await getNotificationSettings();
     if (!settings.orderEmailsOn || !settings.orderEmail) return;

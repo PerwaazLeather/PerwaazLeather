@@ -7,7 +7,7 @@ import { deleteHeroSlide, reorderHeroSlides, saveHeroSlide, type HeroInput } fro
 import { SingleImage } from "../../_ui/ImageUploader";
 import LivePreview from "../../_ui/LivePreview";
 import { useRunAction } from "../../_ui/Toast";
-import { Badge, btn, Card, EmptyState, Field, inputCls, Toggle } from "../../_ui/ui";
+import { actionsCell, Badge, btn, btnSm, Card, cell, DataTable, EmptyState, Field, inputCls, row, Toggle } from "../../_ui/ui";
 
 const blank: HeroInput = {
   eyebrow: "",
@@ -43,11 +43,17 @@ export default function HeroManager({ slides, store }: { slides: HeroSlide[]; st
     start(async () => void (await run(() => reorderHeroSlides(ids), "Order saved")));
   };
 
+  const edit = (s: HeroInput) => {
+    setD(s);
+    // The form opens at the top of the page.
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }));
+  };
+
   const set = <K extends keyof HeroInput>(k: K, v: HeroInput[K]) => setD((x) => (x ? { ...x, [k]: v } : x));
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="space-y-5">
+    <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className={d ? "" : "xl:col-span-2"}>
         {d ? (
           <Card className="p-4 sm:p-5">
             <h2 className="mb-4 font-semibold">{d.id ? "Edit slide" : "New slide"}</h2>
@@ -105,55 +111,74 @@ export default function HeroManager({ slides, store }: { slides: HeroSlide[]; st
             </div>
           </Card>
         ) : (
-          <button type="button" onClick={() => setD(blank)} className={btn.primary}>
+          <button type="button" onClick={() => edit(blank)} className={btn.primary}>
             Add Slide
           </button>
         )}
+      </div>
 
+      <div className={`min-w-0 xl:col-span-2 ${d ? "order-2" : "order-1"}`}>
         {slides.length === 0 ? (
           <EmptyState title="No slides yet.">Without a slide, the home page starts with the features strip.</EmptyState>
         ) : (
-          <ol className="space-y-3">
+          <DataTable
+            label="Hero slides, in the order shown"
+            minWidth="min-w-[48rem]"
+            columns={[
+              { label: "Photo" },
+              { label: "Heading" },
+              { label: "Status" },
+              { label: "Order" },
+              { label: "Actions", actions: true },
+            ]}
+          >
             {slides.map((s, i) => (
-              <li key={s.id} className="rounded-xl border border-line bg-white p-3">
-                <div className="flex gap-3">
-                  <span className="relative aspect-[16/9] w-32 shrink-0 overflow-hidden rounded-md bg-forest">
-                    <Image src={s.imageDesktop} alt="" fill sizes="128px" className="object-cover" />
+              <tr key={s.id} className={row}>
+                <td className={cell}>
+                  <span className="relative block aspect-[3/2] w-28 overflow-hidden rounded-md bg-forest">
+                    <Image src={s.imageDesktop} alt="" fill sizes="112px" className="object-cover" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2 font-semibold">{s.title}</span>
-                    <span className="mt-1 flex gap-1">
-                      <Badge tone={s.isActive ? "green" : "grey"}>{s.isActive ? "Showing" : "Hidden"}</Badge>
-                      {!s.imageMobile && <Badge tone="amber">No phone photo</Badge>}
-                    </span>
+                </td>
+                <td className={`${cell} min-w-48 font-semibold`}>{s.title}</td>
+                <td className={cell}>
+                  <span className="flex flex-wrap gap-1">
+                    <Badge tone={s.isActive ? "green" : "grey"}>{s.isActive ? "Showing" : "Hidden"}</Badge>
+                    {!s.imageMobile && <Badge tone="amber">No phone photo</Badge>}
                   </span>
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  <button type="button" disabled={pending || i === 0} onClick={() => move(i, -1)} className={btn.ghost} aria-label="Move slide earlier">
-                    Earlier
-                  </button>
-                  <button type="button" disabled={pending || i === slides.length - 1} onClick={() => move(i, 1)} className={btn.ghost} aria-label="Move slide later">
-                    Later
-                  </button>
-                  <button type="button" onClick={() => setD({ ...s })} className={`${btn.secondary} ml-auto`}>
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => confirm("Delete this slide?") && start(async () => void (await run(() => deleteHeroSlide(s.id), "Slide deleted")))}
-                    className={btn.danger}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
+                </td>
+                <td className={cell}>
+                  <div className="flex gap-1">
+                    <button type="button" disabled={pending || i === 0} onClick={() => move(i, -1)} className={btnSm.ghost} aria-label={`Move ${s.title} earlier`}>
+                      Earlier
+                    </button>
+                    <button type="button" disabled={pending || i === slides.length - 1} onClick={() => move(i, 1)} className={btnSm.ghost} aria-label={`Move ${s.title} later`}>
+                      Later
+                    </button>
+                  </div>
+                </td>
+                <td className={actionsCell}>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => edit({ ...s })} className={btnSm.secondary}>
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pending}
+                      onClick={() => confirm("Delete this slide?") && start(async () => void (await run(() => deleteHeroSlide(s.id), "Slide deleted")))}
+                      className={btnSm.danger}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
             ))}
-          </ol>
+          </DataTable>
         )}
       </div>
 
-      <div className="xl:sticky xl:top-6">
+      {/* While editing, the preview sits beside the form; otherwise below the table. */}
+      <div className={d ? "order-1" : "order-2 xl:col-span-2"}>
         <LivePreview message={message} title={d ? "This slide on the home page" : "Home page banner"} height="min(60vh, 640px)" />
       </div>
     </div>

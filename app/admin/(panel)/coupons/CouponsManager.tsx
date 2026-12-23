@@ -6,7 +6,7 @@ import type { Coupon, StoreData } from "@/lib/types";
 import { deleteCoupon, saveCoupon, setCouponActive, type CouponInput } from "../../_actions/sales";
 import LivePreview from "../../_ui/LivePreview";
 import { useRunAction } from "../../_ui/Toast";
-import { Badge, btn, Card, EmptyState, Field, formatDate, inputCls, selectCls, Toggle } from "../../_ui/ui";
+import { actionsCell, Badge, btn, btnSm, Card, cell, DataTable, EmptyState, Field, formatDate, inputCls, row, selectCls, Toggle } from "../../_ui/ui";
 
 type Draft = {
   id?: string;
@@ -61,7 +61,7 @@ export default function CouponsManager({ coupons, store }: { coupons: Coupon[]; 
   const [pending, start] = useTransition();
   const [d, setD] = useState<Draft | null>(null);
 
-  const edit = (c: Coupon | null) =>
+  const edit = (c: Coupon | null) => {
     setD(
       c
         ? {
@@ -80,6 +80,9 @@ export default function CouponsManager({ coupons, store }: { coupons: Coupon[]; 
           }
         : blank,
     );
+    // The form opens at the top of the page.
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }));
+  };
 
   // Sample cart for the preview: the first two products.
   const message = useMemo(() => {
@@ -117,8 +120,8 @@ export default function CouponsManager({ coupons, store }: { coupons: Coupon[]; 
   };
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="space-y-5">
+    <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className={d ? "" : "xl:col-span-2"}>
         {d ? (
           <Card className="p-4 sm:p-5">
             <h2 className="mb-4 font-semibold">{d.id ? `Edit ${d.code}` : "New coupon"}</h2>
@@ -186,57 +189,76 @@ export default function CouponsManager({ coupons, store }: { coupons: Coupon[]; 
             Add Coupon
           </button>
         )}
+      </div>
 
+      <div className={`min-w-0 xl:col-span-2 ${d ? "order-2" : "order-1"}`}>
         {coupons.length === 0 ? (
           <EmptyState title="No coupons yet.">Create one and share the code with your customers.</EmptyState>
         ) : (
-          <ul className="space-y-3">
+          <DataTable
+            label="Coupons"
+            minWidth="min-w-[58rem]"
+            columns={[
+              { label: "Code" },
+              { label: "Discount" },
+              { label: "Used" },
+              { label: "Ends" },
+              { label: "Status" },
+              { label: "Actions", actions: true },
+            ]}
+          >
             {coupons.map((c) => {
               const st = status(c);
               return (
-                <li key={c.id} className="rounded-xl border border-line bg-white p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-2">
-                        <span className="rounded border border-dashed border-forest px-2 py-0.5 font-mono font-bold text-forest">{c.code}</span>
-                        <Badge tone={st.tone}>{st.label}</Badge>
-                        {c.showAtCheckout && <Badge tone="blue">Shown at checkout</Badge>}
-                      </p>
-                      <p className="mt-1.5 text-sm">{describe(c)}</p>
-                      <p className="text-xs text-muted">
-                        Used {c.usedCount}
-                        {c.usageLimit ? ` of ${c.usageLimit}` : ""} times
-                        {c.expiresAt ? ` · ends ${formatDate(c.expiresAt, true)}` : ""}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                <tr key={c.id} className={row}>
+                  <td className={cell}>
+                    <span className="whitespace-nowrap rounded border border-dashed border-forest px-2 py-0.5 font-mono font-bold text-forest">{c.code}</span>
+                  </td>
+                  <td className={`${cell} min-w-48`}>{describe(c)}</td>
+                  <td className={`${cell} whitespace-nowrap tabular-nums`}>
+                    {c.usedCount}
+                    {c.usageLimit ? ` of ${c.usageLimit}` : ""}
+                  </td>
+                  <td className={`${cell} whitespace-nowrap`}>{c.expiresAt ? formatDate(c.expiresAt, true) : "No end date"}</td>
+                  <td className={cell}>
+                    <div className="flex items-center gap-2">
                       <Toggle
+                        hideLabel
                         checked={c.isActive}
                         disabled={pending}
                         onChange={(v) => start(async () => void (await run(() => setCouponActive(c.id, v), v ? "Coupon on" : "Coupon off")))}
-                        label="On"
+                        label={`Coupon ${c.code} on`}
                       />
-                      <button type="button" onClick={() => edit(c)} className={btn.secondary}>
+                      <span className="flex flex-wrap gap-1">
+                        <Badge tone={st.tone}>{st.label}</Badge>
+                        {c.showAtCheckout && <Badge tone="blue">Shown at checkout</Badge>}
+                      </span>
+                    </div>
+                  </td>
+                  <td className={actionsCell}>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => edit(c)} className={btnSm.secondary}>
                         Edit
                       </button>
                       <button
                         type="button"
                         disabled={pending}
                         onClick={() => confirm(`Delete coupon ${c.code}?`) && start(async () => void (await run(() => deleteCoupon(c.id), "Coupon deleted")))}
-                        className={btn.danger}
+                        className={btnSm.danger}
                       >
                         Delete
                       </button>
                     </div>
-                  </div>
-                </li>
+                  </td>
+                </tr>
               );
             })}
-          </ul>
+          </DataTable>
         )}
       </div>
 
-      <div className="xl:sticky xl:top-6">
+      {/* While editing, the preview sits beside the form; otherwise below the table. */}
+      <div className={d ? "order-1" : "order-2 xl:col-span-2"}>
         <LivePreview message={message} title="Order summary with this coupon" height="min(60vh, 560px)" defaultDevice="mobile" />
       </div>
     </div>

@@ -7,7 +7,8 @@ import type { DeliverySettings, StoreSettings } from "./types";
 /** Used until the admin saves store settings for the first time. */
 export const DEFAULT_STORE: StoreSettings = {
   address: "Kanpur, Uttar Pradesh, India",
-  email: "info@parwaazleather.com",
+  email: "export.parwaazleather@gmail.com",
+  gstin: "09BCSPA9145B1ZK",
   // TODO: placeholder number from the design; replace with the real one.
   phone: "+91 98765 43210",
   whatsapp: "919876543210",

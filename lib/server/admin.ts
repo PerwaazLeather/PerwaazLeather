@@ -1,11 +1,11 @@
 import "server-only";
 import { connection } from "next/server";
 import { stockOf } from "../cart";
-import type { Category, Coupon, HeroSlide, Order, OrderStatus, Product } from "../types";
+import { ORDER_STATUSES, type Category, type Coupon, type HeroSlide, type Order, type OrderStatus, type Product } from "../types";
 import { getSettings } from "./catalog";
 import { PRODUCT_COLUMNS, toCategory, toCoupon, toHeroSlide, toOrder, toProduct } from "./mappers";
 import { requireAdmin } from "./session";
-import { db, must } from "./supabase";
+import { allRows, db, must } from "./supabase";
 
 // Reads for the admin panel: always fresh, never cached, admin only.
 async function admin() {
@@ -18,10 +18,10 @@ export async function adminCategories(): Promise<(Category & { productCount: num
   const sb = await admin();
   const [cats, prods] = await Promise.all([
     sb.from("categories").select("*").order("sort_order").order("name"),
-    sb.from("products").select("category_id"),
+    allRows((from, to) => sb.from("products").select("category_id").order("id").range(from, to)),
   ]);
   const counts = new Map<string, number>();
-  for (const p of must(prods) ?? []) {
+  for (const p of prods) {
     if (p.category_id) counts.set(p.category_id, (counts.get(p.category_id) ?? 0) + 1);
   }
   return (must(cats) ?? []).map((c) => ({ ...toCategory(c), productCount: counts.get(c.id) ?? 0 }));
@@ -29,10 +29,16 @@ export async function adminCategories(): Promise<(Category & { productCount: num
 
 export async function adminProducts(): Promise<Product[]> {
   const sb = await admin();
-  const rows = must(
-    await sb.from("products").select(PRODUCT_COLUMNS).order("sort_order").order("created_at", { ascending: false }),
+  const rows = await allRows((from, to) =>
+    sb
+      .from("products")
+      .select(PRODUCT_COLUMNS)
+      .order("sort_order")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
   );
-  return (rows ?? []).map((r) => toProduct(r));
+  return rows.map((r) => toProduct(r));
 }
 
 export async function adminProduct(id: string): Promise<Product | null> {
@@ -43,7 +49,9 @@ export async function adminProduct(id: string): Promise<Product | null> {
 
 export const ORDERS_PER_PAGE = 30;
 
-export async function adminOrders(opts: { status?: string; q?: string; page?: number }) {
+type OrderFilter = { status?: string; q?: string; page?: number; customer?: string };
+
+export async function adminOrders(opts: OrderFilter): Promise<{ orders: Order[]; total: number; page: number }> {
   const sb = await admin();
   const page = Math.max(1, opts.page ?? 1);
   let query = sb
@@ -51,6 +59,7 @@ export async function adminOrders(opts: { status?: string; q?: string; page?: nu
     .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * ORDERS_PER_PAGE, page * ORDERS_PER_PAGE - 1);
+  if (opts.customer) query = query.eq("customer_id", opts.customer);
   if (opts.status === "open") query = query.in("status", ["Confirmed", "Processing"]);
   else if (opts.status && opts.status !== "all") query = query.eq("status", opts.status);
   const q = opts.q?.trim().replace(/[%,()]/g, " ");
@@ -60,6 +69,8 @@ export async function adminOrders(opts: { status?: string; q?: string; page?: nu
     );
   }
   const res = await query;
+  // A page past the end (an old link, or its last order was deleted): show the first one.
+  if (res.error?.code === "PGRST103" && page > 1) return adminOrders({ ...opts, page: 1 });
   return { orders: (must(res) ?? []).map(toOrder), total: res.count ?? 0, page };
 }
 
@@ -69,15 +80,27 @@ export async function adminOrder(id: string): Promise<Order | null> {
   return data ? toOrder(data) : null;
 }
 
-export async function adminOrderCounts(): Promise<Record<OrderStatus | "all" | "open", number>> {
+export async function adminOrderCounts(customer?: string): Promise<Record<OrderStatus | "all" | "open", number>> {
   const sb = await admin();
-  const rows = must(await sb.from("orders").select("status")) ?? [];
-  const out = { all: rows.length, open: 0, Confirmed: 0, Processing: 0, Shipped: 0, Delivered: 0, Cancelled: 0 };
-  for (const r of rows) {
-    out[r.status as OrderStatus] += 1;
-    if (r.status === "Confirmed" || r.status === "Processing") out.open += 1;
-  }
+  const out = { all: 0, open: 0, Confirmed: 0, Processing: 0, Shipped: 0, Delivered: 0, Cancelled: 0 };
+  await Promise.all(
+    ORDER_STATUSES.map(async (status) => {
+      let query = sb.from("orders").select("id", { count: "exact", head: true }).eq("status", status);
+      if (customer) query = query.eq("customer_id", customer);
+      const res = await query;
+      must(res);
+      out[status] = res.count ?? 0;
+    }),
+  );
+  out.open = out.Confirmed + out.Processing;
+  out.all = ORDER_STATUSES.reduce((sum, s) => sum + out[s], 0);
   return out;
+}
+
+export async function adminCustomerName(id: string): Promise<string | null> {
+  const sb = await admin();
+  const { data } = await sb.from("customers").select("name").eq("id", id).maybeSingle();
+  return data?.name ?? null;
 }
 
 export type AdminCustomer = {
@@ -95,17 +118,26 @@ export type AdminCustomer = {
 export async function adminCustomers(): Promise<AdminCustomer[]> {
   const sb = await admin();
   const [cs, os] = await Promise.all([
-    sb.from("customers").select("id, name, email, phone, is_blocked, created_at, last_login_at").order("created_at", { ascending: false }),
-    sb.from("orders").select("customer_id, total, status").not("customer_id", "is", null),
+    allRows((from, to) =>
+      sb
+        .from("customers")
+        .select("id, name, email, phone, is_blocked, created_at, last_login_at")
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
+    allRows((from, to) =>
+      sb.from("orders").select("customer_id, total, status").not("customer_id", "is", null).order("id").range(from, to),
+    ),
   ]);
   const agg = new Map<string, { orders: number; spent: number }>();
-  for (const o of must(os) ?? []) {
+  for (const o of os) {
     const a = agg.get(o.customer_id) ?? { orders: 0, spent: 0 };
     a.orders += 1;
     if (o.status !== "Cancelled") a.spent += o.total;
     agg.set(o.customer_id, a);
   }
-  return (must(cs) ?? []).map((c) => ({
+  return cs.map((c) => ({
     id: c.id,
     name: c.name,
     email: c.email,
@@ -220,23 +252,31 @@ export async function adminBadges() {
 /** Numbers and lists for the dashboard overview. */
 export async function adminOverview() {
   const sb = await admin();
-  const [orders, products, customers, badges] = await Promise.all([
-    sb.from("orders").select("*").order("created_at", { ascending: false }).limit(5000),
-    sb.from("products").select(PRODUCT_COLUMNS).eq("is_active", true),
+  // "Today" and "this month" in India.
+  const ist = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+  const today = ist(new Date());
+  const monthStart = new Date(`${today.slice(0, 7)}-01T00:00:00+05:30`).toISOString();
+
+  const [recent, allOrders, thisMonth, products, customers, badges] = await Promise.all([
+    sb.from("orders").select("*").order("created_at", { ascending: false }).limit(8),
+    sb.from("orders").select("id", { count: "exact", head: true }),
+    allRows((from, to) =>
+      sb
+        .from("orders")
+        .select("total, created_at")
+        .gte("created_at", monthStart)
+        .neq("status", "Cancelled")
+        .order("id")
+        .range(from, to),
+    ),
+    allRows((from, to) => sb.from("products").select(PRODUCT_COLUMNS).eq("is_active", true).order("id").range(from, to)),
     sb.from("customers").select("id", { count: "exact", head: true }),
     adminBadges(),
   ]);
-  const all = (must(orders) ?? []).map(toOrder);
-  const live = all.filter((o) => o.status !== "Cancelled");
+  must(allOrders);
+  const todays = thisMonth.filter((o) => ist(new Date(o.created_at)) === today);
 
-  // "Today" in India.
-  const ist = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
-  const today = ist(new Date());
-  const todays = live.filter((o) => ist(new Date(o.createdAt)) === today);
-  const monthStart = today.slice(0, 7);
-  const thisMonth = live.filter((o) => ist(new Date(o.createdAt)).startsWith(monthStart));
-
-  const lowStock = (must(products) ?? [])
+  const lowStock = products
     .map((r) => toProduct(r))
     .filter((p) => stockOf(p) <= p.lowStockAt)
     .sort((a, b) => stockOf(a) - stockOf(b));
@@ -246,12 +286,12 @@ export async function adminOverview() {
     todayRevenue: todays.reduce((s, o) => s + o.total, 0),
     monthRevenue: thisMonth.reduce((s, o) => s + o.total, 0),
     monthOrders: thisMonth.length,
-    totalOrders: all.length,
+    totalOrders: allOrders.count ?? 0,
     openOrders: badges.orders,
     customers: customers.count ?? 0,
     unresolvedInquiries: badges.inquiries,
     pendingReviews: badges.reviews,
     lowStock,
-    recent: all.slice(0, 8),
+    recent: (must(recent) ?? []).map(toOrder),
   };
 }

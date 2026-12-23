@@ -16,7 +16,7 @@ import LivePreview from "../../_ui/LivePreview";
 import { useRunAction } from "../../_ui/Toast";
 import { btn, Card, CardTitle, Toggle } from "../../_ui/ui";
 import type { PreviewMessage } from "../../preview/PreviewFrame";
-import { IconItemsEditor, move, ParagraphsEditor, PhotoEditor, PhotosEditor, StepsEditor, TextArea, TextInput } from "./editors";
+import { ColorsEditor, IconItemsEditor, move, ParagraphsEditor, PhotoEditor, PhotosEditor, StepsEditor, TextArea, TextInput } from "./editors";
 
 type Page = keyof PageContent;
 const PAGES: { id: Page; label: string; path: string }[] = [
@@ -29,6 +29,7 @@ const PAGES: { id: Page; label: string; path: string }[] = [
 const SECTION_NOTES: Partial<Record<HomeSection, { text: string; href?: string; link?: string }>> = {
   categories: { text: "The tiles are your active categories.", href: "/admin/categories", link: "Edit categories" },
   featured: { text: "Shows products marked Featured (up to 8).", href: "/admin/products", link: "Edit products" },
+  colors: { text: "Also shown on the Leather & Material page. A colour without a name is not saved." },
   testimonials: { text: "Shows reviews you mark “On home page”.", href: "/admin/reviews", link: "Edit reviews" },
   contact: { text: "Phone, WhatsApp, email and address come from Settings.", href: "/admin/settings", link: "Edit settings" },
   instagram: { text: "Hidden until an Instagram link is set in Settings.", href: "/admin/settings", link: "Edit settings" },
@@ -201,6 +202,17 @@ export default function PagesEditor({
               <p className="mb-2 text-sm font-semibold">Points beside the text</p>
               <IconItemsEditor id="hcr-pt" items={c.points} onChange={(points) => set({ points })} max={6} addLabel="Add point" />
             </div>
+          </div>
+        );
+      }
+      case "colors": {
+        const c = home.colors;
+        const set = (patch: Partial<HomeContent["colors"]>) => setHome({ colors: { ...c, ...patch } });
+        return (
+          <div className="grid gap-4">
+            <TextInput id="hcl-title" label="Heading" value={c.title} onChange={(title) => set({ title })} />
+            <TextArea id="hcl-text" label="Text" optional rows={2} value={c.text} onChange={(text) => set({ text })} />
+            <ColorsEditor id="hcl-it" items={c.items} onChange={(items) => set({ items })} max={36} />
           </div>
         );
       }

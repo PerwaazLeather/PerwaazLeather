@@ -25,9 +25,22 @@ const statusStyle: Record<OrderStatus, string> = {
 const orderDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
+/** Where to go after login: only a page on this site, never another website. */
+const safeNext = (next: string | null) => {
+  if (!next?.startsWith("/")) return null;
+  try {
+    // Parsed the way a browser does, so "/\other.com" is seen for what it is.
+    const u = new URL(next, "https://this.site");
+    const path = u.pathname + u.search + u.hash;
+    return u.origin === "https://this.site" && !path.startsWith("//") ? path : null;
+  } catch {
+    return null;
+  }
+};
+
 export function AccountFromUrl() {
   const next = useSearchParams().get("next");
-  return <AccountView next={next?.startsWith("/") && !next.startsWith("//") ? next : null} />;
+  return <AccountView next={safeNext(next)} />;
 }
 
 export function AccountView({ next }: { next: string | null }) {

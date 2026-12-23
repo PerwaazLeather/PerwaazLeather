@@ -60,7 +60,7 @@ export default function SettingsForm({ data, notifications }: { data: StoreData;
           <CardTitle hint="Shown in the top bar, footer, contact page and checkout.">Store details</CardTitle>
           <div className="grid gap-4 sm:grid-cols-2">
             {str("phone", "Phone", { type: "tel", hint: "10-digit mobile number" })}
-            {str("whatsapp", "WhatsApp number", { type: "tel", hint: "With country code, e.g. 918290443287" })}
+            {str("whatsapp", "WhatsApp number", { type: "tel", hint: "With country code, e.g. 919876543210" })}
             {str("email", "Email", { type: "email", wide: true })}
             <Field label="Address" htmlFor="st-address" className="sm:col-span-2">
               <textarea
@@ -72,6 +72,7 @@ export default function SettingsForm({ data, notifications }: { data: StoreData;
                 className={`${inputCls} py-2`}
               />
             </Field>
+            {str("gstin", "GSTIN", { optional: true, wide: true, hint: "Shown in the footer and on receipts. Leave empty to hide it." })}
             {str("instagramHandle", "Instagram name", { hint: "Without the @", optional: true })}
             {str("instagram", "Instagram link", { type: "url", optional: true, hint: "Leave empty to hide the Instagram strip" })}
             {str("facebook", "Facebook link", { type: "url", optional: true })}

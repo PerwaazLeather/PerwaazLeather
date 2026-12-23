@@ -26,8 +26,13 @@ export type ProductInput = {
   price: number;
   mrp: number;
   stock: number;
+  /** Stock numbers as the form loaded them (colours by id). Unchanged ones keep the live stock. */
+  stockWas?: { main: number; colors: Record<string, number> };
   lowStockAt: number;
   colors: ProductColor[];
+  code: string;
+  size: string;
+  material: string;
   description: string;
   highlights: string[];
   featured: boolean;
@@ -35,8 +40,10 @@ export type ProductInput = {
   isActive: boolean;
 };
 
-export async function saveProduct(input: ProductInput): Promise<ActionResult<{ id: string; slug: string }>> {
-  return attempt<{ id: string; slug: string }>(async () => {
+export type SavedProduct = { id: string; slug: string; stock: number; colors: ProductColor[] };
+
+export async function saveProduct(input: ProductInput): Promise<ActionResult<SavedProduct>> {
+  return attempt<SavedProduct>(async () => {
     await requireAdmin();
     const name = text(input.name, 150);
     const slug = text(input.slug, 80);
@@ -77,6 +84,9 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult<{ i
       stock,
       low_stock_at: lowStockAt ?? 3,
       colors,
+      code: text(input.code, 40),
+      size: text(input.size, 80),
+      material: text(input.material, 80),
       description: text(input.description, 5000),
       highlights: (Array.isArray(input.highlights) ? input.highlights : [])
         .map((h) => text(h, 200))
@@ -87,12 +97,44 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult<{ i
       is_active: !!input.isActive,
     };
 
-    const res = input.id
-      ? await db().from("products").update(row).eq("id", input.id).select("id, slug").single()
-      : await db().from("products").insert(row).select("id, slug").single();
-    const saved = must(res);
-    updateTag(TAGS.catalog);
-    return { ok: true, data: saved };
+    const columns = "id, slug, stock, colors";
+    if (!input.id) {
+      const saved: SavedProduct = must(await db().from("products").insert(row).select(columns).single());
+      updateTag(TAGS.catalog);
+      return { ok: true, data: saved };
+    }
+
+    // Orders may have changed the stock while the form was open. Only numbers
+    // the admin typed are written; the rest keep what is in the database. If an
+    // order lands between the read and the write, updated_at differs: try again.
+    const was = input.stockWas;
+    for (let tries = 0; tries < 4; tries++) {
+      const now = must(
+        await db().from("products").select("stock, colors, updated_at").eq("id", input.id).maybeSingle(),
+      );
+      if (!now) return fail("This product no longer exists.");
+      const liveColors = (Array.isArray(now.colors) ? now.colors : []) as ProductColor[];
+      const { data: saved, error } = await db()
+        .from("products")
+        .update({
+          ...row,
+          stock: was && was.main === stock ? now.stock : stock,
+          colors: colors.map((c) => {
+            const live = liveColors.find((x) => x.id === c.id);
+            return live && was?.colors?.[c.id] === c.stock ? { ...c, stock: live.stock } : c;
+          }),
+        })
+        .eq("id", input.id)
+        .eq("updated_at", now.updated_at)
+        .select(columns)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (saved) {
+        updateTag(TAGS.catalog);
+        return { ok: true, data: saved as SavedProduct };
+      }
+    }
+    return fail("An order changed this product just now. Please save again.");
   });
 }
 

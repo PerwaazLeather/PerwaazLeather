@@ -1,11 +1,14 @@
 import { isEmail, normalisePhone } from "@/lib/cart";
 import { sendSignupCode } from "@/lib/server/brevo";
-import { hashPassword } from "@/lib/server/session";
+import { env } from "@/lib/server/env";
+import { hashPassword, startCustomerSession } from "@/lib/server/session";
 import { CODE_MINUTES, MAX_SENDS, RESEND_SECONDS, codeHash, newCode } from "@/lib/server/signup";
 import { db } from "@/lib/server/supabase";
 
 // Step 1 of sign-up: check the details and email a 6-digit code. No account is
 // made yet; that happens in /api/account/verify once the code is right.
+// Until Brevo is set up no code can be sent, so the account is made straight
+// away and the customer is logged in.
 // Posting again (the "Resend code" button) sends a new code.
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) ?? {};
@@ -22,6 +25,23 @@ export async function POST(request: Request) {
   const { data: existing } = await db().from("customers").select("id").eq("email", email).maybeSingle();
   if (existing) {
     return Response.json({ error: "An account with this email already exists. Please log in." }, { status: 409 });
+  }
+
+  if (!env.brevoEnabled) {
+    const { data, error } = await db()
+      .from("customers")
+      .insert({ name, email, phone: phone ?? "", password_hash: await hashPassword(password), last_login_at: new Date().toISOString() })
+      .select("id")
+      .single();
+    if (error) {
+      if (error.code === "23505") {
+        return Response.json({ error: "An account with this email already exists. Please log in." }, { status: 409 });
+      }
+      console.error("Could not create account", error);
+      return Response.json({ error: "We couldn't create your account." }, { status: 500 });
+    }
+    await startCustomerSession(data.id);
+    return Response.json({ ok: true });
   }
 
   // Don't let anyone flood an inbox.

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 /** A customer's receipt for one of their own orders, ready to print or save as PDF. */
 export default function ReceiptPage({ params }: PageProps<"/receipt/[orderNumber]">) {
   return (
-    <main className="min-h-dvh bg-cream px-[clamp(0.75rem,3vw,2rem)] py-6 sm:py-10 print:bg-white print:p-0">
+    <main className="receipt-page min-h-dvh bg-cream px-[clamp(0.75rem,3vw,2rem)] py-6 sm:py-10 print:bg-white print:p-0">
       <Suspense fallback={<div className="mx-auto h-[70vh] max-w-3xl animate-pulse rounded-2xl bg-sand" aria-label="Loading receipt" />}>
         <Receipt params={params} />
       </Suspense>
