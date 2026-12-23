@@ -32,7 +32,7 @@ type CodeCopy = { subject: string; intro: string; textIntro: string; ignore: str
 /** The sign-up email with the 6-digit code. */
 export const sendSignupCode = (email: string, name: string, code: string, minutes: number) =>
   sendCode(email, name, code, minutes, {
-    subject: `${code} is your Perwaaz Leather verification code`,
+    subject: `${code} is your Parwaaz Leather verification code`,
     intro: "Use this code to verify your email and create your account:",
     textIntro: "Enter it on the sign-up page to create your account.",
     ignore: "If you didn't try to create an account, you can ignore this email.",
@@ -41,7 +41,7 @@ export const sendSignupCode = (email: string, name: string, code: string, minute
 /** The "forgot password" email with the 6-digit code. */
 export const sendResetCode = (email: string, name: string, code: string, minutes: number) =>
   sendCode(email, name, code, minutes, {
-    subject: `${code} is your Perwaaz Leather password reset code`,
+    subject: `${code} is your Parwaaz Leather password reset code`,
     intro: "Use this code to set a new password for your account:",
     textIntro: "Enter it on the password reset page to choose a new password.",
     ignore: "If you didn't ask to reset your password, you can ignore this email. Your password stays the same.",
@@ -52,7 +52,7 @@ function sendCode(email: string, name: string, code: string, minutes: number, co
   const text = [
     `Hi ${first},`,
     "",
-    `Your Perwaaz Leather code is ${code}.`,
+    `Your Parwaaz Leather code is ${code}.`,
     `${copy.textIntro} It expires in ${minutes} minutes.`,
     "",
     copy.ignore,
@@ -62,7 +62,7 @@ function sendCode(email: string, name: string, code: string, minutes: number, co
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e9;padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:12px;padding:32px 28px">
-<tr><td style="font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#1f3d2b">Perwaaz Leather</td></tr>
+<tr><td style="font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#1f3d2b">Parwaaz Leather</td></tr>
 <tr><td style="padding-top:20px;font-size:16px;line-height:1.6">Hi ${esc(first)},<br>${copy.intro}</td></tr>
 <tr><td align="center" style="padding:24px 0">
 <div style="display:inline-block;font-size:32px;letter-spacing:8px;font-weight:bold;color:#1f3d2b;background:#f6f1e9;border-radius:8px;padding:14px 22px">${code}</div>

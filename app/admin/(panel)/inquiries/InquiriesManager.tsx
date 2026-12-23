@@ -75,7 +75,7 @@ export default function InquiriesManager({ inquiries }: { inquiries: AdminInquir
                       Call
                     </a>
                     <a
-                      href={whatsappLink(`91${m.phone}`, `Hi ${m.name}, this is Perwaaz Leather replying to your message.`)}
+                      href={whatsappLink(`91${m.phone}`, `Hi ${m.name}, this is Parwaaz Leather replying to your message.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={btn.secondary}
@@ -85,7 +85,7 @@ export default function InquiriesManager({ inquiries }: { inquiries: AdminInquir
                   </>
                 )}
                 {m.email && (
-                  <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Perwaaz Leather")}`} className={btn.secondary}>
+                  <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to Parwaaz Leather")}`} className={btn.secondary}>
                     Email
                   </a>
                 )}

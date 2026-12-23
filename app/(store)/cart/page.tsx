@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CartView from "./CartView";
 
 export const metadata: Metadata = {
-  title: "Your Cart | Perwaaz Leather",
+  title: "Your Cart | Parwaaz Leather",
   robots: { index: false },
 };
 

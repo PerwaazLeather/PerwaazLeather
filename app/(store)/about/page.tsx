@@ -3,9 +3,9 @@ import AboutView from "@/app/components/AboutView";
 import { getPageContent, getSettings } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
-  title: "About Us | Perwaaz Leather",
+  title: "About Us | Parwaaz Leather",
   description:
-    "Perwaaz Leather makes premium buffalo leather goods in Kanpur, India.",
+    "Parwaaz Leather makes premium buffalo leather goods in Kanpur, India.",
 };
 
 // The text and photos are edited in the admin panel under Pages.

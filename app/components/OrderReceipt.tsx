@@ -34,7 +34,7 @@ export default function OrderReceipt({ order, store }: { order: Order; store: St
         <div className="flex min-w-0 items-center gap-3">
           <HideIcon className="h-12 w-auto shrink-0 text-gold sm:h-14" strokeWidth={1.3} />
           <div className="leading-none">
-            <p className="font-serif text-2xl font-semibold sm:text-3xl">Perwaaz Leather</p>
+            <p className="font-serif text-2xl font-semibold sm:text-3xl">Parwaaz Leather</p>
             <p className="mt-1.5 text-[0.65rem] font-medium tracking-[0.28em] text-white/80 sm:text-xs">
               PREMIUM LEATHER GOODS
             </p>
@@ -84,7 +84,7 @@ export default function OrderReceipt({ order, store }: { order: Order; store: St
           </section>
           <section className="sm:text-right">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-leather">Sold by</h2>
-            <p className="mt-2 font-semibold">Perwaaz Leather</p>
+            <p className="mt-2 font-semibold">Parwaaz Leather</p>
             {store.address && <p className="text-sm leading-relaxed sm:ml-auto sm:max-w-[30ch]">{store.address}</p>}
             {store.phone && <p className="mt-1 text-sm">Phone: {store.phone}</p>}
             {store.email && <p className="break-all text-sm">{store.email}</p>}

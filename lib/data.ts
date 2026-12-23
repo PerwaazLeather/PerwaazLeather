@@ -7,7 +7,7 @@ import type { DeliverySettings, StoreSettings } from "./types";
 /** Used until the admin saves store settings for the first time. */
 export const DEFAULT_STORE: StoreSettings = {
   address: "Kanpur, Uttar Pradesh, India",
-  email: "info@duzberryleather.com",
+  email: "info@parwaazleather.com",
   // TODO: placeholder number from the design; replace with the real one.
   phone: "+91 98765 43210",
   whatsapp: "919876543210",
@@ -30,11 +30,11 @@ export const telHref = (phone: string) => `tel:+91${phone.replace(/\D/g, "").sli
 
 /** Opens the shop's address in Google Maps. */
 export const mapsLink = (address: string) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Perwaaz Leather, ${address}`)}`;
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Parwaaz Leather, ${address}`)}`;
 
 export const whatsappLink = (
   number: string,
-  message = "Hi Perwaaz Leather, I have a question about your leather goods.",
+  message = "Hi Parwaaz Leather, I have a question about your leather goods.",
 ) => `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 
 export type NavLink = { label: string; href: string; menu?: "products" | "collections" };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { default: "Admin | Perwaaz Leather", template: "%s | Admin | Perwaaz Leather" },
+  title: { default: "Admin | Parwaaz Leather", template: "%s | Admin | Parwaaz Leather" },
   robots: { index: false, follow: false },
 };
 

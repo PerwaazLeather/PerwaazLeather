@@ -15,7 +15,7 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Perwaaz Leather | Premium Buffalo Leather Goods",
+  title: "Parwaaz Leather | Premium Buffalo Leather Goods",
   description:
     "Shop premium buffalo leather watch cases, backpacks, handbags and accessories, handcrafted in Kanpur, India.",
 };

@@ -6,8 +6,8 @@ import PartnerBanner from "@/app/components/PartnerBanner";
 import { getPageContent } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
-  title: "Leather & Material | Perwaaz Leather",
-  description: "Full grain buffalo leather in twelve shades, used for all Perwaaz Leather products.",
+  title: "Leather & Material | Parwaaz Leather",
+  description: "Full grain buffalo leather in twelve shades, used for all Parwaaz Leather products.",
 };
 
 export default async function LeatherPage() {

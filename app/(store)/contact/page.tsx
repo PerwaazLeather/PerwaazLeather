@@ -3,9 +3,9 @@ import ContactView from "@/app/components/ContactView";
 import { getPageContent, getSettings } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Perwaaz Leather",
+  title: "Contact Us | Parwaaz Leather",
   description:
-    "Contact Perwaaz Leather for help with a product or an order.",
+    "Contact Parwaaz Leather for help with a product or an order.",
 };
 
 export default async function ContactPage() {

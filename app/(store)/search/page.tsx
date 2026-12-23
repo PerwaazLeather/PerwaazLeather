@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { SearchFromUrl, SearchView } from "./SearchView";
 
 export const metadata: Metadata = {
-  title: "Search | Perwaaz Leather",
+  title: "Search | Parwaaz Leather",
   robots: { index: false },
 };
 

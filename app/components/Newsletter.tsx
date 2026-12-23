@@ -13,7 +13,7 @@ export default function Newsletter({ title, text }: { title: string; text: strin
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const subject = encodeURIComponent("Newsletter subscription");
-    const body = encodeURIComponent(`Please add ${email} to the Perwaaz Leather newsletter.`);
+    const body = encodeURIComponent(`Please add ${email} to the Parwaaz Leather newsletter.`);
     window.location.href = `mailto:${store.email}?subject=${subject}&body=${body}`;
   };
 

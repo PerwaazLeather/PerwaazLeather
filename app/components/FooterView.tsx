@@ -129,7 +129,7 @@ export default function FooterView({ store, categories, year }: FooterProps & { 
           <path d="M0 0H1440V8C1180 14 1000 52 640 48 380 45 200 30 0 36Z" className="fill-cream" />
           <path d="M1440 8C1180 14 1000 52 640 48 380 45 200 30 0 36" fill="none" stroke="#c99a57" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         </svg>
-        <p className="mx-auto px-4 pt-2 pb-6 text-center">© {year} Perwaaz Leather. All Rights Reserved.</p>
+        <p className="mx-auto px-4 pt-2 pb-6 text-center">© {year} Parwaaz Leather. All Rights Reserved.</p>
       </div>
     </footer>
   );

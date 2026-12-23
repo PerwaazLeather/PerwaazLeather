@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { DEFAULT_FILTERS, ShopFromUrl, ShopView } from "./ShopView";
 
 export const metadata: Metadata = {
-  title: "Products | Perwaaz Leather",
+  title: "Products | Parwaaz Leather",
   description:
     "Shop buffalo leather watch cases, backpacks, handbags and accessories.",
 };

@@ -4,7 +4,7 @@ import ContentIcon from "./ContentIcon";
 export default function Features({ items }: { items: IconItem[] }) {
   if (items.length === 0) return null;
   return (
-    <section aria-label="Why Perwaaz Leather" className="border-b border-line bg-cream">
+    <section aria-label="Why Parwaaz Leather" className="border-b border-line bg-cream">
       <ul className="container-site grid grid-cols-2 gap-y-6 py-6 sm:py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
         {items.map(({ icon, title, text }, i) => (
           <li

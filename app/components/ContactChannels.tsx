@@ -9,7 +9,7 @@ const channelsFor = (contact: StoreSettings) =>
       icon: WhatsAppIcon,
       title: "WhatsApp",
       value: contact.phone,
-      href: whatsappLink(contact.whatsapp, "Hi Perwaaz Leather, I have a question."),
+      href: whatsappLink(contact.whatsapp, "Hi Parwaaz Leather, I have a question."),
       action: "Chat on WhatsApp",
       external: true,
       skip: !contact.whatsapp,

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AccountFromUrl, AccountView } from "./AccountView";
 
 export const metadata: Metadata = {
-  title: "My Account | Perwaaz Leather",
+  title: "My Account | Parwaaz Leather",
   robots: { index: false },
 };
 

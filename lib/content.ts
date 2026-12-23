@@ -100,11 +100,11 @@ export const DEFAULT_HOME: HomeContent = {
 
 export const DEFAULT_ABOUT: AboutContent = {
   intro: {
-    eyebrow: "About Perwaaz Leather",
+    eyebrow: "About Parwaaz Leather",
     title: "Leather Goods Made to Last",
     text:
-      "Perwaaz Leather makes premium buffalo leather goods in Kanpur, India. Every piece is cut, stitched and finished with care, so it looks good on day one and keeps getting better with use.",
-    image: { src: "/images/duzberry/perwaaz-leather-tag.png", alt: "Leather tag embossed with the Perwaaz Leather logo beside rolls of leather" },
+      "Parwaaz Leather makes premium buffalo leather goods in Kanpur, India. Every piece is cut, stitched and finished with care, so it looks good on day one and keeps getting better with use.",
+    image: { src: "/images/duzberry/parwaaz-leather-tag.png", alt: "Leather tag embossed with the Parwaaz Leather logo beside rolls of leather" },
   },
   story: {
     show: true,

@@ -216,10 +216,10 @@ export default function AdminNav({ badges }: { badges: Badges }) {
   );
 
   const brand = (mini = false) => (
-    <Link href="/admin" title={mini ? "Perwaaz Leather Admin" : undefined} className="flex items-center gap-2 text-white">
+    <Link href="/admin" title={mini ? "Parwaaz Leather Admin" : undefined} className="flex items-center gap-2 text-white">
       <HideIcon className="h-9 w-auto shrink-0 text-gold" strokeWidth={1.3} />
       <span className={mini ? "sr-only" : "leading-tight"}>
-        <span className="block font-serif text-lg font-semibold">Perwaaz Leather</span>
+        <span className="block font-serif text-lg font-semibold">Parwaaz Leather</span>
         <span className="block text-[0.65rem] tracking-[0.25em] text-white/70">ADMIN</span>
       </span>
     </Link>

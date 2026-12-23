@@ -38,7 +38,7 @@
   --breakpoint-4xl: 160rem; /* 2560px */
 }
 
-/* Perwaaz storefront: dark leather theme. The admin panel and receipts keep the
+/* Parwaaz storefront: dark leather theme. The admin panel and receipts keep the
    light colours above. "forest" is the accent colour (gold here). */
 body:has(.storefront) {
   color-scheme: dark;

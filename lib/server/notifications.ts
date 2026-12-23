@@ -11,7 +11,7 @@ import { db } from "./supabase";
 export type NotificationSettings = { orderEmail: string; orderEmailsOn: boolean };
 
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
-  orderEmail: "info@duzberryleather.com",
+  orderEmail: "info@parwaazleather.com",
   orderEmailsOn: true,
 };
 
@@ -88,7 +88,7 @@ export async function notifyNewOrder(orderId: string, origin?: string | null) {
     if (!data) return;
     const order = toOrder(data);
     const msg = orderEmail(order, origin ? `${origin}/admin/orders/${order.id}` : null);
-    await sendEmail({ email: settings.orderEmail, name: "Perwaaz Leather" }, msg.subject, msg.html, msg.text);
+    await sendEmail({ email: settings.orderEmail, name: "Parwaaz Leather" }, msg.subject, msg.html, msg.text);
   } catch (err) {
     console.error(`[notify] Could not email the shop about order ${orderId}`, err);
   }
@@ -97,8 +97,8 @@ export async function notifyNewOrder(orderId: string, origin?: string | null) {
 /** A sample email to check the address works (Admin > Settings). */
 export async function sendTestOrderEmail(to: string) {
   await sendEmail(
-    { email: to, name: "Perwaaz Leather" },
-    "Test: Perwaaz Leather order emails are working",
+    { email: to, name: "Parwaaz Leather" },
+    "Test: Parwaaz Leather order emails are working",
     `<p style="font-family:Arial,sans-serif;font-size:15px">This is a test. New order emails from your website will arrive at this address.</p>`,
     "This is a test. New order emails from your website will arrive at this address.",
   );

@@ -4,8 +4,8 @@ import CategoriesView from "@/app/components/CategoriesView";
 import { getCatalog } from "@/lib/server/catalog";
 
 export const metadata: Metadata = {
-  title: "Collections | Perwaaz Leather",
-  description: "Browse Perwaaz Leather collections: watch cases, backpacks, handbags and accessories in buffalo leather.",
+  title: "Collections | Parwaaz Leather",
+  description: "Browse Parwaaz Leather collections: watch cases, backpacks, handbags and accessories in buffalo leather.",
 };
 
 /** All collections as tiles; each opens the product list for that collection. */

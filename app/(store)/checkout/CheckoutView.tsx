@@ -237,7 +237,7 @@ export default function CheckoutView() {
         order_id: start.razorpayOrderId,
         amount: start.amount,
         currency: "INR",
-        name: "Perwaaz Leather",
+        name: "Parwaaz Leather",
         description: `Order ${start.orderNumber}`,
         prefill: { name: fields.name, email: fields.email, contact: phone },
         notes: { pending_id: start.pendingId },

@@ -9,7 +9,7 @@ export default function WhyChoose() {
       <div className="container-site">
         <CollectionHeading
           id="why-title"
-          title="Why Choose Perwaaz Leather?"
+          title="Why Choose Parwaaz Leather?"
           text="Genuine leather, honest prices and careful finishing in every piece."
           lines={false}
         />

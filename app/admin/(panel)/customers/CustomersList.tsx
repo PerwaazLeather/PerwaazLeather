@@ -45,7 +45,7 @@ export default function CustomersList({ customers }: { customers: AdminCustomer[
               <a
                 href={whatsappLink(
                   `91${reset.customer.phone}`,
-                  `Hi ${reset.customer.name}, your new Perwaaz Leather password is ${reset.password}. Please log in with your email ${reset.customer.email}.`,
+                  `Hi ${reset.customer.name}, your new Parwaaz Leather password is ${reset.password}. Please log in with your email ${reset.customer.email}.`,
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

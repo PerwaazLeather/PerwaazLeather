@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   const { product } = await findProduct(slug);
   if (!product) return {};
   return {
-    title: `${product.name} | Perwaaz Leather`,
+    title: `${product.name} | Parwaaz Leather`,
     description: product.description.slice(0, 160),
   };
 }

@@ -87,7 +87,7 @@ export const env = {
   get brevoSender() {
     return {
       email: required("BREVO_SENDER_EMAIL", read("BREVO_SENDER_EMAIL")),
-      name: read("BREVO_SENDER_NAME") || "Perwaaz Leather",
+      name: read("BREVO_SENDER_NAME") || "Parwaaz Leather",
     };
   },
   /** The secret typed in Razorpay Dashboard > Webhooks; signs every webhook call. */
